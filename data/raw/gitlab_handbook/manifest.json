@@ -1,0 +1,572 @@
+﻿[
+    {
+        "index":  1,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__360-feedback.md",
+        "repo_path":  "content/handbook/people-group/360-feedback.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/360-feedback.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  15505
+    },
+    {
+        "index":  2,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group___index.md",
+        "repo_path":  "content/handbook/people-group/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/_index.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  22491
+    },
+    {
+        "index":  3,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__acceptable-use-policy.md",
+        "repo_path":  "content/handbook/people-group/acceptable-use-policy.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/acceptable-use-policy.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  21724
+    },
+    {
+        "index":  4,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__anti-harassment.md",
+        "repo_path":  "content/handbook/people-group/anti-harassment.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/anti-harassment.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  39177
+    },
+    {
+        "index":  5,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__celebrations.md",
+        "repo_path":  "content/handbook/people-group/celebrations.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/celebrations.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  5751
+    },
+    {
+        "index":  6,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__competencies.md",
+        "repo_path":  "content/handbook/people-group/competencies.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/competencies.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  8264
+    },
+    {
+        "index":  7,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__contracts-probation-periods.md",
+        "repo_path":  "content/handbook/people-group/contracts-probation-periods.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/contracts-probation-periods.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  37329
+    },
+    {
+        "index":  8,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__directly-responsible-individuals.md",
+        "repo_path":  "content/handbook/people-group/directly-responsible-individuals.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/directly-responsible-individuals.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  7328
+    },
+    {
+        "index":  9,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__employment-branding___index.md",
+        "repo_path":  "content/handbook/people-group/employment-branding/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/employment-branding/_index.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  27363
+    },
+    {
+        "index":  10,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__employment-branding__content-library.md",
+        "repo_path":  "content/handbook/people-group/employment-branding/content-library.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/employment-branding/content-library.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  17375
+    },
+    {
+        "index":  11,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__employment-branding__people-communications.md",
+        "repo_path":  "content/handbook/people-group/employment-branding/people-communications.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/employment-branding/people-communications.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  23925
+    },
+    {
+        "index":  12,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__employment-solutions.md",
+        "repo_path":  "content/handbook/people-group/employment-solutions.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/employment-solutions.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  10060
+    },
+    {
+        "index":  13,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\it_ops\\it___index.md",
+        "repo_path":  "content/handbook/it/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/it/_index.md",
+        "category":  "it_ops",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "it_admin"
+                                ],
+        "size_chars":  479
+    },
+    {
+        "index":  14,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance___index.md",
+        "repo_path":  "content/handbook/finance/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/_index.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  8480
+    },
+    {
+        "index":  15,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance__accounting___index.md",
+        "repo_path":  "content/handbook/finance/accounting/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/accounting/_index.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  68454
+    },
+    {
+        "index":  16,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance__accounting__finance-ops__billing-ops-GPO___index.md",
+        "repo_path":  "content/handbook/finance/accounting/finance-ops/billing-ops-GPO/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/accounting/finance-ops/billing-ops-GPO/_index.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  1290
+    },
+    {
+        "index":  17,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance__accounting__finance-ops__billing-ops___index.md",
+        "repo_path":  "content/handbook/finance/accounting/finance-ops/billing-ops/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/accounting/finance-ops/billing-ops/_index.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  12940
+    },
+    {
+        "index":  18,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance__accounts-payable___index.md",
+        "repo_path":  "content/handbook/finance/accounts-payable/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/accounts-payable/_index.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  10112
+    },
+    {
+        "index":  19,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance__accounts-payable__corp-credit-cards.md",
+        "repo_path":  "content/handbook/finance/accounts-payable/corp-credit-cards.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/accounts-payable/corp-credit-cards.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  13734
+    },
+    {
+        "index":  20,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance__accounts-payable__coupa-virtual-card-guide-for-accounts-payable.md",
+        "repo_path":  "content/handbook/finance/accounts-payable/coupa-virtual-card-guide-for-accounts-payable.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/accounts-payable/coupa-virtual-card-guide-for-accounts-payable.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  4960
+    },
+    {
+        "index":  21,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance__accounts-payable__tech-stack-guide-coupa.md",
+        "repo_path":  "content/handbook/finance/accounts-payable/tech-stack-guide-coupa.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/accounts-payable/tech-stack-guide-coupa.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  1451
+    },
+    {
+        "index":  22,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance__accounts-payable__tech-stack-guide-liquid.md",
+        "repo_path":  "content/handbook/finance/accounts-payable/tech-stack-guide-liquid.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/accounts-payable/tech-stack-guide-liquid.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  846
+    },
+    {
+        "index":  23,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance__committee-composition.md",
+        "repo_path":  "content/handbook/finance/committee-composition.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/committee-composition.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  8600
+    },
+    {
+        "index":  24,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance__expenses.md",
+        "repo_path":  "content/handbook/finance/expenses.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/expenses.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  65134
+    },
+    {
+        "index":  25,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\finance\\finance__financial-planning-and-analysis___index.md",
+        "repo_path":  "content/handbook/finance/financial-planning-and-analysis/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/finance/financial-planning-and-analysis/_index.md",
+        "category":  "finance",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  46709
+    },
+    {
+        "index":  26,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__amas.md",
+        "repo_path":  "content/handbook/company/amas.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/amas.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  6768
+    },
+    {
+        "index":  27,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__being-a-public-company.md",
+        "repo_path":  "content/handbook/company/being-a-public-company.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/being-a-public-company.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  7220
+    },
+    {
+        "index":  28,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__cadence.md",
+        "repo_path":  "content/handbook/company/cadence.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/cadence.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  12280
+    },
+    {
+        "index":  29,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__culture___index.md",
+        "repo_path":  "content/handbook/company/culture/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/culture/_index.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  3884
+    },
+    {
+        "index":  30,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__culture__all-remote___index.md",
+        "repo_path":  "content/handbook/company/culture/all-remote/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/culture/all-remote/_index.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  23870
+    },
+    {
+        "index":  31,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__culture__all-remote__being-a-great-remote-manager.md",
+        "repo_path":  "content/handbook/company/culture/all-remote/being-a-great-remote-manager.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/culture/all-remote/being-a-great-remote-manager.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  31874
+    },
+    {
+        "index":  32,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__culture__all-remote__building-culture.md",
+        "repo_path":  "content/handbook/company/culture/all-remote/building-culture.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/culture/all-remote/building-culture.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  26838
+    },
+    {
+        "index":  33,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__culture__all-remote__collaboration-and-whiteboarding___index.md",
+        "repo_path":  "content/handbook/company/culture/all-remote/collaboration-and-whiteboarding/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/culture/all-remote/collaboration-and-whiteboarding/_index.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  18161
+    },
+    {
+        "index":  34,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__culture__all-remote__collaboration-and-whiteboarding__setups.md",
+        "repo_path":  "content/handbook/company/culture/all-remote/collaboration-and-whiteboarding/setups.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/culture/all-remote/collaboration-and-whiteboarding/setups.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  7000
+    },
+    {
+        "index":  35,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__culture__all-remote__drawbacks.md",
+        "repo_path":  "content/handbook/company/culture/all-remote/drawbacks.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/culture/all-remote/drawbacks.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  15427
+    },
+    {
+        "index":  36,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__culture__all-remote__getting-started.md",
+        "repo_path":  "content/handbook/company/culture/all-remote/getting-started.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/culture/all-remote/getting-started.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  26511
+    },
+    {
+        "index":  37,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\company\\company__culture__all-remote__gitlab-for-remote.md",
+        "repo_path":  "content/handbook/company/culture/all-remote/gitlab-for-remote.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/company/culture/all-remote/gitlab-for-remote.md",
+        "category":  "company",
+        "suggested_acl_roles":  [
+                                    "employee"
+                                ],
+        "size_chars":  10238
+    },
+    {
+        "index":  38,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\hr_rewards\\total-rewards___index.md",
+        "repo_path":  "content/handbook/total-rewards/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/total-rewards/_index.md",
+        "category":  "hr_rewards",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  2081
+    },
+    {
+        "index":  39,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\hr_rewards\\total-rewards__benefits___index.md",
+        "repo_path":  "content/handbook/total-rewards/benefits/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/total-rewards/benefits/_index.md",
+        "category":  "hr_rewards",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  6166
+    },
+    {
+        "index":  40,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\hr_rewards\\total-rewards__benefits__general-and-entity-benefits___index.md",
+        "repo_path":  "content/handbook/total-rewards/benefits/general-and-entity-benefits/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/total-rewards/benefits/general-and-entity-benefits/_index.md",
+        "category":  "hr_rewards",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  27361
+    },
+    {
+        "index":  41,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\hr_rewards\\total-rewards__benefits__general-and-entity-benefits__bv-benefits-belgium.md",
+        "repo_path":  "content/handbook/total-rewards/benefits/general-and-entity-benefits/bv-benefits-belgium.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/total-rewards/benefits/general-and-entity-benefits/bv-benefits-belgium.md",
+        "category":  "hr_rewards",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  9936
+    },
+    {
+        "index":  42,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\hr_rewards\\total-rewards__benefits__general-and-entity-benefits__bv-benefits-netherlands.md",
+        "repo_path":  "content/handbook/total-rewards/benefits/general-and-entity-benefits/bv-benefits-netherlands.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/total-rewards/benefits/general-and-entity-benefits/bv-benefits-netherlands.md",
+        "category":  "hr_rewards",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  19514
+    },
+    {
+        "index":  43,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\hr_rewards\\total-rewards__benefits__general-and-entity-benefits__canada-corp-benefits.md",
+        "repo_path":  "content/handbook/total-rewards/benefits/general-and-entity-benefits/canada-corp-benefits.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/total-rewards/benefits/general-and-entity-benefits/canada-corp-benefits.md",
+        "category":  "hr_rewards",
+        "suggested_acl_roles":  [
+                                    "hr"
+                                ],
+        "size_chars":  12509
+    },
+    {
+        "index":  44,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\legal\\legal___index.md",
+        "repo_path":  "content/handbook/legal/_index.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/legal/_index.md",
+        "category":  "legal",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  7611
+    },
+    {
+        "index":  45,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\legal\\legal__acceptable-use-policy.md",
+        "repo_path":  "content/handbook/legal/acceptable-use-policy.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/legal/acceptable-use-policy.md",
+        "category":  "legal",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  5955
+    },
+    {
+        "index":  46,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\legal\\legal__agile-planning-terms-v1.md",
+        "repo_path":  "content/handbook/legal/agile-planning-terms-v1.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/legal/agile-planning-terms-v1.md",
+        "category":  "legal",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  5380
+    },
+    {
+        "index":  47,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\legal\\legal__agile-planning-terms.md",
+        "repo_path":  "content/handbook/legal/agile-planning-terms.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/legal/agile-planning-terms.md",
+        "category":  "legal",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  5273
+    },
+    {
+        "index":  48,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\legal\\legal__ai-functionality-terms-v1.md",
+        "repo_path":  "content/handbook/legal/ai-functionality-terms-v1.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/legal/ai-functionality-terms-v1.md",
+        "category":  "legal",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  6375
+    },
+    {
+        "index":  49,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\legal\\legal__ai-functionality-terms-v2.md",
+        "repo_path":  "content/handbook/legal/ai-functionality-terms-v2.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/legal/ai-functionality-terms-v2.md",
+        "category":  "legal",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  7499
+    },
+    {
+        "index":  50,
+        "local_path":  "D:\\Crop_ops_agent\\data\\raw\\gitlab_handbook\\people_hr\\people-group__engagement.md",
+        "repo_path":  "content/handbook/people-group/engagement.md",
+        "source_url":  "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/content/handbook/people-group/engagement.md",
+        "category":  "people_hr",
+        "suggested_acl_roles":  [
+                                    "employee",
+                                    "hr"
+                                ],
+        "size_chars":  49058
+    }
+]

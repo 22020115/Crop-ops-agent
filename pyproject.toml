@@ -1,0 +1,24 @@
+[project]
+name = "corp-ops-agent"
+version = "0.1.0"
+description = "Enterprise Internal Operations AI Agent (10-layer production architecture)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7.0",
+    "openai>=1.30.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "unit: Fast offline unit tests using mocks",
+    "security: Red-teaming, RBAC, and prompt injection defense tests",
+    "integration: Live evaluation and caching benchmarks requiring real API keys",
+]
