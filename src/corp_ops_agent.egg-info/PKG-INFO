@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: corp-ops-agent
+Version: 0.1.0
+Summary: Enterprise Internal Operations AI Agent (10-layer production architecture)
+Requires-Python: >=3.11
+Requires-Dist: pydantic>=2.7.0
+Requires-Dist: openai>=1.30.0
+Requires-Dist: python-dotenv>=1.0.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.23.0; extra == "dev"

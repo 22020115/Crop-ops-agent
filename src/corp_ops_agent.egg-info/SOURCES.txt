@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+src/__init__.py
+src/config.py
+src/core/__init__.py
+src/core/llm.py
+src/corp_ops_agent.egg-info/PKG-INFO
+src/corp_ops_agent.egg-info/SOURCES.txt
+src/corp_ops_agent.egg-info/dependency_links.txt
+src/corp_ops_agent.egg-info/requires.txt
+src/corp_ops_agent.egg-info/top_level.txt
