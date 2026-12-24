@@ -13,3 +13,41 @@
 3. Tạo file .env.example ( mẫu ) và .env ( real ):
 4. 
 NOTE : tên môi trường, code 
+
+
+---
+
+# 24/12/2026
+## 1. Rà soát Lớp 01 (`Model API`) & Nắm rõ luồng chạy
+- Đã kiểm tra lại `src/config.py` và `src/core/llm.py`.
+- Hiểu rõ luồng hoạt động chính:
+  1. `Settings.from_env()` đọc `.env` → ưu tiên `LLM_API_KEY`, hoặc tự ánh xạ `GEMINI_API_KEY` / `GROQ_API_KEY` theo `MODEL_PROVIDER`.
+  2. `ModelClient` tạo `AsyncOpenAI` với `max_retries=0` để tự kiểm soát retry và log.
+  3. Phân loại lỗi thông minh:
+     - **Fail-fast (không retry):** `401/403` (`LLMAuthError`), `400/404/422` (`LLMInvalidRequestError`).
+     - **Retry exponential backoff (`1s → 2s → 4s`):** `Timeout`, `ConnectionError`, `429`, `5xx`. Quá số lần ném `LLMTransientError`.
+  4. `_parse_response()` chặn output bị cắt (`finish_reason == "length"` → `LLMTruncatedError`) và chuẩn hóa `TokenUsage` (có sẵn `cached_tokens` cho Lớp 09).
+- Chạy `pytest -m unit`: **12/12 test pass** (1 test live trong `Tests/eval/test_llm_live.py` tách riêng).
+
+## 2. Cài đặt & chạy Graphify (`graphifyy`)
+- Cài `graphifyy` (v0.9.133) bằng Python 3.12 (`uv tool install --python 3.12 graphifyy`) do Python 3.15 chưa có prebuilt wheel cho `tree-sitter`.
+- Chạy `graphify update .` (không tốn token API) → sinh `graphify-out/`:
+  - `graph.html` (đồ thị tương tác chia theo Communities).
+  - `graph.json` (knowledge graph cho agent truy vấn trước khi sửa code).
+  - `GRAPH_REPORT.md` (báo cáo tóm tắt cấu trúc).
+- **Quy trình cá nhân mới:** Trước khi sửa/thêm code mới sẽ tra cứu `graphify` trước, xong code chạy `graphify update .` để cập nhật lại đồ thị.
+
+## 3. Triển khai Lớp 02 (`System Prompt Registry`)
+- Vì `.venv` chưa cài `pyyaml`, chọn dùng thư viện chuẩn `tomllib` (Python 3.11+) với file `.toml` — không cần thêm dependency mới.
+- Các file đã tạo:
+  - `prompts/corp_ops_v1.toml`: Prompt version `1.0.0`, tách rõ `static_instructions` (tĩnh) và `dynamic_template` (động).
+  - `src/core/prompts.py`: `PromptTemplate`, `PromptNotFoundError`, `PromptRegistry` (`get()`, `build_messages()` tuân thủ ADR-05: giữ `system` message tĩnh 100% để tối ưu Prompt Caching ở Lớp 09).
+  - `Tests/unit/test_prompts.py`: 4 unit test mới.
+- Kết quả sau khi cập nhật:
+  - `pytest -m unit`: **16/16 test pass**.
+  - `graphify update .`: **1.184 nodes · 1.250 edges · 73 communities**.
+
+## 4. Ghi chú & Bước tiếp theo
+- Đã cập nhật bảng chức năng file/folder mới nhất vào `README.md`.
+- Lưu ý trước khi đẩy lên GitHub: kiểm tra `git status` để chắc chắn `.env` và `.venv/` không bị commit.
+- Bước tiếp theo: Triển khai **Lớp 03 (`Log · Trace`)**.

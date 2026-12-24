@@ -49,25 +49,24 @@ flowchart LR
 
 ## 3. Cấu trúc thư mục
 
-```text
-corp-ops-agent/
-├── data/
-│   └── raw/gitlab_handbook/   # 50 tài liệu Markdown thực tế từ GitLab Handbook + manifest.json
-├── eval/
-│   ├── README.md              # Tiêu chí & quy trình chấm điểm
-│   ├── rag_qa.jsonl           # Bộ câu hỏi-đáp RAG có gắn role & expected_doc_id
-│   └── security_redteam.jsonl # Bộ mẫu tấn công (vượt quyền, injection, rò rỉ PII)
-├── scripts/
-│   └── fetch_gitlab_handbook.ps1 # Script tải tự động 50 tài liệu mẫu từ GitLab
-├── tests/
-│   ├── conftest.py            # Fixtures dùng chung (users, temp DB, eval loader)
-│   ├── unit/                  # Unit test chạy offline (mock LLM)
-│   ├── security/              # Automated red-team test suite
-│   └── eval/                  # Benchmark RAG & Prompt Caching (integration)
-├── DESIGN.md                  # Architecture Decision Records (ADR) & Trade-offs
-├── EXPERIMENTS.md             # Nhật ký thử nghiệm (bao gồm cả các ca thất bại)
-└── pyproject.toml             # Cấu hình dự án & pytest markers
-```
+| Thư mục / File | Chức năng |
+| :--- | :--- |
+| `src/config.py` | Đọc biến môi trường `.env`, ánh xạ `MODEL_PROVIDER` (`gemini`/`groq`), trả về `Settings` bất biến. |
+| `src/core/llm.py` | **Lớp 01 (Model API):** Wrapper `ModelClient` chuẩn OpenAI-compatible, phân loại lỗi `fail-fast` vs `retry`, chuẩn hóa `TokenUsage` (có `cached_tokens`). |
+| `src/core/prompts.py` | **Lớp 02 (System Prompt):** `PromptRegistry` nạp prompt từ `prompts/*.toml` theo version, giữ `system` message tĩnh 100% (ADR-05). |
+| `prompts/corp_ops_v1.toml` | Nội dung System Prompt phiên bản `1.0.0`, tách khỏi code để dễ diff qua Git. |
+| `data/raw/gitlab_handbook/` | 50 tài liệu Markdown thực tế từ GitLab Handbook kèm `manifest.json` gắn nhãn quyền (`suggested_acl_roles`). |
+| `eval/` | Bộ kiểm thử chuẩn: `rag_qa.jsonl` (RAG + RBAC), `security_redteam.jsonl` (tấn công injection/vượt quyền). |
+| `scripts/fetch_gitlab_handbook.ps1` | Script PowerShell tự động tải lại 50 tài liệu GitLab Handbook. |
+| `Tests/conftest.py` | Fixtures dùng chung (`sample_users`, `temp_sqlite_db`, `handbook_manifest`). |
+| `Tests/unit/` | Unit test chạy offline (mock LLM): `test_config.py`, `test_datasets.py`, `test_llm.py`, `test_prompts.py`. |
+| `Tests/eval/` | Test/benchmark gọi API thật (`-m integration`): `test_llm_live.py`. |
+| `Tests/security/` | Nơi đặt test bảo mật tự động (`-m security`). |
+| `graphify-out/` | Đồ thị kiến thức mã nguồn do Graphify sinh (`graph.html`, `graph.json`, `GRAPH_REPORT.md`). |
+| `DESIGN.md` | 6 quyết định kiến trúc (ADR-01 → ADR-06) và lý do đánh đổi. |
+| `EXPERIMENTS.md` | Nhật ký thử nghiệm (kể cả ca thất bại). |
+| `Diary.md` | Ghi chú học tập & tiến độ hằng ngày. |
+| `pyproject.toml` | Cấu hình dự án, dependencies và `pytest` markers (`unit`, `security`, `integration`). |
 
 ---
 
@@ -110,3 +109,4 @@ pytest -m integration
 
 - **[DESIGN.md](DESIGN.md):** Ghi chép các quyết định kiến trúc (ADR) và lý do đánh đổi kỹ thuật.
 - **[EXPERIMENTS.md](EXPERIMENTS.md):** Nhật ký thử nghiệm thực tế, các lỗi đã gặp và cách khắc phục.
+D
