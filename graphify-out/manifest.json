@@ -1,0 +1,440 @@
+{
+  "Tests/conftest.py": {
+    "mtime": 1797520699.3869746,
+    "seen": 1798107807.197526,
+    "ast_hash": "02ad8ba7756c7ffda6c8cc965c71ea34",
+    "semantic_hash": ""
+  },
+  "Tests/eval/test_llm_live.py": {
+    "mtime": 1798023745.1627955,
+    "seen": 1798107807.197526,
+    "ast_hash": "cd6d4cfe73adac0d2ba8a1215c398ca0",
+    "semantic_hash": ""
+  },
+  "Tests/unit/test_config.py": {
+    "mtime": 1798035809.844442,
+    "seen": 1798107807.197526,
+    "ast_hash": "e24b67d069c8bc9069b0458c911ce9e1",
+    "semantic_hash": ""
+  },
+  "Tests/unit/test_datasets.py": {
+    "mtime": 1797520699.4219875,
+    "seen": 1798107807.197526,
+    "ast_hash": "e983aec378983ae389b79705635479b7",
+    "semantic_hash": ""
+  },
+  "Tests/unit/test_llm.py": {
+    "mtime": 1798031894.2914393,
+    "seen": 1798107807.197526,
+    "ast_hash": "6cb890f284c6d1577a282b2b531a0cdc",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/manifest.json": {
+    "mtime": 1797520527.21376,
+    "seen": 1798107807.197526,
+    "ast_hash": "bd9e702e3eb84123a2cf848faf309297",
+    "semantic_hash": ""
+  },
+  "pyproject.toml": {
+    "mtime": 1798031619.9535666,
+    "seen": 1798107807.197526,
+    "ast_hash": "f6881b9e974c1444952f0db534ff765f",
+    "semantic_hash": ""
+  },
+  "scripts/fetch_gitlab_handbook.ps1": {
+    "mtime": 1797520598.0797825,
+    "seen": 1798107807.197526,
+    "ast_hash": "d1e108314350a5b70c41d4b79c020c52",
+    "semantic_hash": ""
+  },
+  "src/__init__.py": {
+    "mtime": 1798023744.990117,
+    "seen": 1798107807.197526,
+    "ast_hash": "a1d2da219c578fa2b4e6a6297bd7238f",
+    "semantic_hash": ""
+  },
+  "src/config.py": {
+    "mtime": 1798036775.382442,
+    "seen": 1798107807.197526,
+    "ast_hash": "4f5e616876009fefb4d148d8e28dd573",
+    "semantic_hash": ""
+  },
+  "src/core/__init__.py": {
+    "mtime": 1798023745.0393176,
+    "seen": 1798107807.197526,
+    "ast_hash": "e469cd864bc880dbef2e483e10719739",
+    "semantic_hash": ""
+  },
+  "src/core/llm.py": {
+    "mtime": 1798023745.0666778,
+    "seen": 1798107807.197526,
+    "ast_hash": "fab1890ff32b36ae05111bd49aeaabea",
+    "semantic_hash": ""
+  },
+  "DESIGN.md": {
+    "mtime": 1797520669.0715885,
+    "seen": 1798107807.197526,
+    "ast_hash": "8f01b5bb119471d12edc43071b477018",
+    "semantic_hash": ""
+  },
+  "Diary.md": {
+    "mtime": 1798033837.49311,
+    "seen": 1798107807.197526,
+    "ast_hash": "10d779d5b498ca94b7a866b2192d2953",
+    "semantic_hash": ""
+  },
+  "EXPERIMENTS.md": {
+    "mtime": 1797520669.0987365,
+    "seen": 1798107807.197526,
+    "ast_hash": "faaa740afd66d1596591fa75be2f88a2",
+    "semantic_hash": ""
+  },
+  "IDEA.md": {
+    "mtime": 1798033837.49311,
+    "seen": 1798107807.197526,
+    "ast_hash": "d00ae7f2fb1d8309d952a22e431a4e83",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797520669.0524306,
+    "seen": 1798107807.197526,
+    "ast_hash": "ef7af5e6635bbb44ec71ab57475837a6",
+    "semantic_hash": ""
+  },
+  "Tests/eval/README.md": {
+    "mtime": 1797520699.479459,
+    "seen": 1798107807.197526,
+    "ast_hash": "47be0860a3a718cb7e2f19187cb37f87",
+    "semantic_hash": ""
+  },
+  "Tests/security/README.md": {
+    "mtime": 1797520699.451962,
+    "seen": 1798107807.197526,
+    "ast_hash": "97534f28a525a32ed7e1d95ac88d19b6",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__amas.md": {
+    "mtime": 1797520485.3935103,
+    "seen": 1798107807.197526,
+    "ast_hash": "e9f57cf41b7ca610dfc2b75962f2b31d",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__being-a-public-company.md": {
+    "mtime": 1797520486.1569533,
+    "seen": 1798107807.197526,
+    "ast_hash": "7c40854ceeace3df92ed0d688ae162c2",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__cadence.md": {
+    "mtime": 1797520486.9653926,
+    "seen": 1798107807.197526,
+    "ast_hash": "5d90b43258a0b01851bc45c2fe5af332",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__culture___index.md": {
+    "mtime": 1797520487.4166605,
+    "seen": 1798107807.197526,
+    "ast_hash": "f71b480f9373a3b3b3c2da2246f8346f",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__culture__all-remote___index.md": {
+    "mtime": 1797520487.8617969,
+    "seen": 1798107807.197526,
+    "ast_hash": "0774dedbddaf33a17c17b8453432ba57",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__culture__all-remote__being-a-great-remote-manager.md": {
+    "mtime": 1797520488.3544884,
+    "seen": 1798107807.197526,
+    "ast_hash": "dbe2102b14c3ae5a512ed2503f64847f",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__culture__all-remote__building-culture.md": {
+    "mtime": 1797520488.8687525,
+    "seen": 1798107807.197526,
+    "ast_hash": "a7305e03a64c919002f81a8c3eabdaef",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__culture__all-remote__collaboration-and-whiteboarding___index.md": {
+    "mtime": 1797520489.4333086,
+    "seen": 1798107807.197526,
+    "ast_hash": "3633d5486395bff01a3d6518767c08c9",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__culture__all-remote__collaboration-and-whiteboarding__setups.md": {
+    "mtime": 1797520489.8514946,
+    "seen": 1798107807.197526,
+    "ast_hash": "280b6ee92216cab0feff9bd322e8abc0",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__culture__all-remote__drawbacks.md": {
+    "mtime": 1797520490.345024,
+    "seen": 1798107807.197526,
+    "ast_hash": "169c6438341cf993a3d47970fb2be3ba",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__culture__all-remote__getting-started.md": {
+    "mtime": 1797520490.881461,
+    "seen": 1798107807.197526,
+    "ast_hash": "0aa583be19e07d5b9fb393b72dd34cf0",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/company/company__culture__all-remote__gitlab-for-remote.md": {
+    "mtime": 1797520491.5082686,
+    "seen": 1798107807.197526,
+    "ast_hash": "35eadf35086a96f5de87317235d34218",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance___index.md": {
+    "mtime": 1797520473.9519205,
+    "seen": 1798107807.197526,
+    "ast_hash": "9c9e18dc54c097491a655b6de9eb0db4",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance__accounting___index.md": {
+    "mtime": 1797520474.7718747,
+    "seen": 1798107807.197526,
+    "ast_hash": "a63fa8d2987df80d3932a8970fc1156c",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance__accounting__finance-ops__billing-ops-GPO___index.md": {
+    "mtime": 1797520476.1722398,
+    "seen": 1798107807.197526,
+    "ast_hash": "514916628bf119fee5f58b104d40a444",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance__accounting__finance-ops__billing-ops___index.md": {
+    "mtime": 1797520476.834417,
+    "seen": 1798107807.197526,
+    "ast_hash": "e1284a4c17f0d0570dbb613a5c867407",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance__accounts-payable___index.md": {
+    "mtime": 1797520478.0243912,
+    "seen": 1798107807.197526,
+    "ast_hash": "a92e590c79a1b74fb4f291cf3e93dfad",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance__accounts-payable__corp-credit-cards.md": {
+    "mtime": 1797520478.5945415,
+    "seen": 1798107807.197526,
+    "ast_hash": "60480f4ca825ab7f408dac8bce0c80d1",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance__accounts-payable__coupa-virtual-card-guide-for-accounts-payable.md": {
+    "mtime": 1797520479.4425898,
+    "seen": 1798107807.197526,
+    "ast_hash": "0e88d266dab01c0504f2f1985d75fd1c",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance__accounts-payable__tech-stack-guide-coupa.md": {
+    "mtime": 1797520480.4079628,
+    "seen": 1798107807.197526,
+    "ast_hash": "b5ea9fffb60b50e7703acecb12b5d6e8",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance__accounts-payable__tech-stack-guide-liquid.md": {
+    "mtime": 1797520481.166946,
+    "seen": 1798107807.197526,
+    "ast_hash": "e14794b9f4a37634499628b32ecb2803",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance__committee-composition.md": {
+    "mtime": 1797520482.2806623,
+    "seen": 1798107807.197526,
+    "ast_hash": "71a57952ee8d8df23ce239ab0ac39c05",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance__expenses.md": {
+    "mtime": 1797520482.782401,
+    "seen": 1798107807.197526,
+    "ast_hash": "d84a2ab01795d6ebde819d55ccbbeded",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/finance/finance__financial-planning-and-analysis___index.md": {
+    "mtime": 1797520483.7775497,
+    "seen": 1798107807.197526,
+    "ast_hash": "38d952b40bb21843c166fafc0d3b1d83",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/hr_rewards/total-rewards___index.md": {
+    "mtime": 1797520520.2340045,
+    "seen": 1798107807.197526,
+    "ast_hash": "88d5aefa0674615297bd4c0f59a6d7e4",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/hr_rewards/total-rewards__benefits___index.md": {
+    "mtime": 1797520520.6928022,
+    "seen": 1798107807.197526,
+    "ast_hash": "b1cec6a33cb1052d2c462296617711fd",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/hr_rewards/total-rewards__benefits__general-and-entity-benefits___index.md": {
+    "mtime": 1797520521.2829146,
+    "seen": 1798107807.197526,
+    "ast_hash": "458f58b3d88b059bedc168c21f292f2f",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/hr_rewards/total-rewards__benefits__general-and-entity-benefits__bv-benefits-belgium.md": {
+    "mtime": 1797520521.7137666,
+    "seen": 1798107807.197526,
+    "ast_hash": "b67b0901fca032c5c07dbcae975226a9",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/hr_rewards/total-rewards__benefits__general-and-entity-benefits__bv-benefits-netherlands.md": {
+    "mtime": 1797520522.199239,
+    "seen": 1798107807.197526,
+    "ast_hash": "e6d26317a9cb24638e0c3a17f598f64f",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/hr_rewards/total-rewards__benefits__general-and-entity-benefits__canada-corp-benefits.md": {
+    "mtime": 1797520522.6215732,
+    "seen": 1798107807.197526,
+    "ast_hash": "16ee5d97c2c581eccac0926ce204454b",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/it_ops/it___index.md": {
+    "mtime": 1797520471.7827187,
+    "seen": 1798107807.197526,
+    "ast_hash": "1e441160567bad340f20cd3e8ba57f1f",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/legal/legal___index.md": {
+    "mtime": 1797520524.217929,
+    "seen": 1798107807.197526,
+    "ast_hash": "2aa977f0b62e38dd79558c64f79b5eaa",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/legal/legal__acceptable-use-policy.md": {
+    "mtime": 1797520524.6290295,
+    "seen": 1798107807.197526,
+    "ast_hash": "5c3e29be07e60184258f039aed98cf1b",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/legal/legal__agile-planning-terms-v1.md": {
+    "mtime": 1797520525.0436935,
+    "seen": 1798107807.197526,
+    "ast_hash": "2fa01942314a3d066680a07f3e473f4e",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/legal/legal__agile-planning-terms.md": {
+    "mtime": 1797520525.5049663,
+    "seen": 1798107807.197526,
+    "ast_hash": "c7ed326a853ba9d53e7145dde7b077f0",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/legal/legal__ai-functionality-terms-v1.md": {
+    "mtime": 1797520525.9343977,
+    "seen": 1798107807.197526,
+    "ast_hash": "7c1d7ebc0ba4e85e42aa2aa199838cad",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/legal/legal__ai-functionality-terms-v2.md": {
+    "mtime": 1797520526.3139615,
+    "seen": 1798107807.197526,
+    "ast_hash": "780b56a491b02c96dec74105524e8be0",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__360-feedback.md": {
+    "mtime": 1797520461.9662714,
+    "seen": 1798107807.197526,
+    "ast_hash": "969642c6a9107dc0842d3722cc301a96",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group___index.md": {
+    "mtime": 1797520462.7247522,
+    "seen": 1798107807.197526,
+    "ast_hash": "f76f62a9c047d961c6028f0f60d271a9",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__acceptable-use-policy.md": {
+    "mtime": 1797520463.5465832,
+    "seen": 1798107807.197526,
+    "ast_hash": "0c5272a4c6d988f6812092a7a6adf760",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__anti-harassment.md": {
+    "mtime": 1797520464.2922697,
+    "seen": 1798107807.197526,
+    "ast_hash": "56b959a90c40a9af52c338e8ade4fde0",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__celebrations.md": {
+    "mtime": 1797520464.9142592,
+    "seen": 1798107807.197526,
+    "ast_hash": "45f4399783d37c999d216e422e6d9512",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__competencies.md": {
+    "mtime": 1797520465.6386847,
+    "seen": 1798107807.197526,
+    "ast_hash": "7fdead748f40582d89f8937db900a06e",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__contracts-probation-periods.md": {
+    "mtime": 1797520466.4980247,
+    "seen": 1798107807.197526,
+    "ast_hash": "a39f747e01c653ad73793b3e613ef2c7",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__directly-responsible-individuals.md": {
+    "mtime": 1797520467.2402406,
+    "seen": 1798107807.197526,
+    "ast_hash": "15fd4518d4b6b26f9aa7c9ea3eb4fb40",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__employment-branding___index.md": {
+    "mtime": 1797520467.9291947,
+    "seen": 1798107807.197526,
+    "ast_hash": "d4c0e38e34a6d36198f84c799ae239e9",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__employment-branding__content-library.md": {
+    "mtime": 1797520468.5683744,
+    "seen": 1798107807.197526,
+    "ast_hash": "0872e25ee4bb19fc6f4c3cdeb97fbfe5",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__employment-branding__people-communications.md": {
+    "mtime": 1797520469.1751535,
+    "seen": 1798107807.197526,
+    "ast_hash": "c3e9c46db9bad921e6a629835f49d071",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__employment-solutions.md": {
+    "mtime": 1797520470.2755451,
+    "seen": 1798107807.197526,
+    "ast_hash": "59eddda40eae26a40031422b1d0c6f37",
+    "semantic_hash": ""
+  },
+  "data/raw/gitlab_handbook/people_hr/people-group__engagement.md": {
+    "mtime": 1797520527.1717346,
+    "seen": 1798107807.197526,
+    "ast_hash": "249b66e8be8c879b3dfb6d2cbf15e17f",
+    "semantic_hash": ""
+  },
+  "eval/README.md": {
+    "mtime": 1797520699.2950888,
+    "seen": 1798107807.197526,
+    "ast_hash": "06f2bc91769055db8b8c13f53a245794",
+    "semantic_hash": ""
+  },
+  "image.png": {
+    "mtime": 1797432571.4332352,
+    "seen": 1798107807.197526,
+    "ast_hash": "e80cc585c09c8fb160a1197475fe0606",
+    "semantic_hash": ""
+  },
+  "Tests/unit/test_prompts.py": {
+    "mtime": 1798108522.9954474,
+    "seen": 1798108550.4630015,
+    "ast_hash": "97db6c4041ac211111041da91fd7fbc2",
+    "semantic_hash": ""
+  },
+  "src/core/prompts.py": {
+    "mtime": 1798108522.9428217,
+    "seen": 1798108550.4630015,
+    "ast_hash": "c5a9756e04aa2c3373c85851b814a0cb",
+    "semantic_hash": ""
+  }
+}
