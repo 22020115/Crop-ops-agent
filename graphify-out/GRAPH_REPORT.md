@@ -1,26 +1,26 @@
-# Graph Report - Crop_ops_agent  (2026-12-24)
+# Graph Report - Crop_ops_agent  (2026-12-26)
 
 ## Corpus Check
-- 72 files · ~121,138 words
+- 80 files · ~125,217 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: .jsonl 2, .example 1, (none) 1)
 
 ## Summary
-- 1184 nodes · 1250 edges · 73 communities (61 shown, 12 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 23 edges (avg confidence: 0.9)
+- 1315 nodes · 1547 edges · 87 communities (73 shown, 14 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 66 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `419707d0`
+- Built from commit: `ff944b59`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- test_llm.py
+- Message
 - PromptRegistry
 - people-group__engagement.md
 - Approved Office Supplies List
-- finance__financial-planning-and-analysis___index.md
+- Headcount Forecast and Hiring Plan
 - company__culture__all-remote__being-a-great-remote-manager.md
 - Country & US State-Specific Requirements
 - 4. PROCEDURES
@@ -43,7 +43,7 @@
 - Legal & Corporate Affairs Functional Groups
 - people-group__360-feedback.md
 - FY' 20 Engagement Survey
-- Monthly FP&A Close Timeline
+- Quarterly & Monthly Cycle (incl. close, variance, forecast, guidance)
 - finance___index.md
 - finance__accounting__finance-ops__billing-ops___index.md
 - people-group__employment-branding__people-communications.md
@@ -74,7 +74,7 @@
 - finance__accounts-payable__tech-stack-guide-coupa.md
 - finance__accounting__finance-ops__billing-ops-GPO___index.md
 - finance__accounts-payable__coupa-virtual-card-guide-for-accounts-payable.md
-- 1. Tại model API
+- retriever.py
 - Evaluation & Red-Teaming Datasets (`eval/`)
 - total-rewards___index.md
 - it___index.md
@@ -82,43 +82,56 @@
 - security/README.md
 - corp-ops-agent
 - config.py
+- tracing.py
+- test_tracing.py
+- llm.py
+- ModelClient
+- conftest.py
+- finance__financial-planning-and-analysis___index.md
+- Monthly FP&A Close Timeline
+- Key Definitions
+- Business Planning
+- Rolling List of Asks (RLOA)
+- OpenAICompatibleEmbedder
+- Annual Operating Plan ("AOP")
+- Role Approval and Release Process
 
 ## God Nodes (most connected - your core abstractions)
-1. `Message` - 15 edges
-2. `ModelClient` - 14 edges
-3. `PromptRegistry` - 12 edges
-4. `test_generate_fails_fast_without_retry_on_client_errors()` - 9 edges
-5. `test_generate_retries_on_429_then_succeeds()` - 9 edges
-6. `test_live_model_api_smoke()` - 9 edges
-7. `LLMError` - 8 edges
-8. `Settings` - 8 edges
-9. `test_generate_raises_transient_error_when_retries_exhausted()` - 8 edges
-10. `test_generate_raises_truncated_error_on_length_finish_reason()` - 8 edges
+1. `ModelClient` - 21 edges
+2. `Message` - 18 edges
+3. `Tracer` - 14 edges
+4. `HybridRetriever` - 14 edges
+5. `PromptRegistry` - 14 edges
+6. `SpanRecord` - 12 edges
+7. `DocumentChunk` - 12 edges
+8. `test_jsonl_and_sqlite_exporters_persist_spans()` - 11 edges
+9. `HashTfidfEmbedder` - 10 edges
+10. `Settings` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `2. Kiến trúc hệ thống (10 lớp)` --references--> `TokenUsage`  [INFERRED]
   README.md → src/core/llm.py
-- `ADR-01: Chuẩn hóa `ModelClient` theo giao diện OpenAI-compatible` --references--> `LLMResponse`  [INFERRED]
-  DESIGN.md → src/core/llm.py
-- `ADR-01: Chuẩn hóa `ModelClient` theo giao diện OpenAI-compatible` --references--> `ModelClient`  [INFERRED]
-  DESIGN.md → src/core/llm.py
-- `ADR-01: Chuẩn hóa `ModelClient` theo giao diện OpenAI-compatible` --references--> `TokenUsage`  [INFERRED]
-  DESIGN.md → src/core/llm.py
-- `test_live_model_api_smoke()` --uses--> `Settings`  [INFERRED]
-  Tests/eval/test_llm_live.py → src/config.py
+- `EXP-04: So sánh Vector Search vs Hybrid Search (Vector + BM25 RRF) trên 50 file GitLab Handbook` --references--> `HashTfidfEmbedder`  [INFERRED]
+  EXPERIMENTS.md → src/rag/embeddings.py
+- `1. Rà soát Lớp 01 (`Model API`) & Nắm rõ luồng chạy` --references--> `TokenUsage`  [INFERRED]
+  Diary.md → src/core/llm.py
+- `3. Cấu trúc thư mục` --references--> `TokenUsage`  [INFERRED]
+  README.md → src/core/llm.py
+- `1. Rà soát Lớp 01 (`Model API`) & Nắm rõ luồng chạy` --references--> `LLMAuthError`  [INFERRED]
+  Diary.md → src/core/llm.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (73 total, 12 thin omitted)
+## Communities (87 total, 14 thin omitted)
 
-### Community 0 - "test_llm.py"
-Cohesion: 0.06
-Nodes (19): ADR-01: Chuẩn hóa `ModelClient` theo giao diện OpenAI-compatible, 2. Kiến trúc hệ thống (10 lớp), LLMAuthError, LLMError, LLMInvalidRequestError, LLMResponse, LLMTransientError, LLMTruncatedError (+11 more)
+### Community 0 - "Message"
+Cohesion: 0.13
+Nodes (8): Message, _make_completion(), _make_status_error(), test_generate_fails_fast_without_retry_on_client_errors(), test_generate_happy_path_parses_usage_and_cached_tokens(), test_generate_raises_transient_error_when_retries_exhausted(), test_generate_raises_truncated_error_on_length_finish_reason(), test_generate_retries_on_429_then_succeeds()
 
 ### Community 1 - "PromptRegistry"
-Cohesion: 0.07
-Nodes (16): PromptNotFoundError, PromptRegistry, PromptTemplate, eval_dir(), handbook_manifest(), repo_root(), sample_users(), temp_sqlite_db() (+8 more)
+Cohesion: 0.09
+Nodes (15): 1. Tại model API, 23/12/2026, 24/12/2026, 2. Cài đặt & chạy Graphify (`graphifyy`), 3. Triển khai Lớp 02 (`System Prompt Registry`), 4. Ghi chú & Bước tiếp theo, B1.Cài python và lấy môi trường ảo, B2.Lấy API và tạo file đẩy và không đẩy lên github (+7 more)
 
 ### Community 2 - "people-group__engagement.md"
 Cohesion: 0.04
@@ -128,9 +141,9 @@ Nodes (46): Actions taken since the last survey, Company Results (Overall), Comp
 Cohesion: 0.04
 Nodes (45): 1. POLICY, 2. Responsibilities, 3.1 Out of Policy Transactions, 3.2 Trip Purpose Guidance, 3.3 Other, 3. General Guidelines, 4.3 Missing Receipt Affidavit, 4.4 Reimbursement Payout Timelines (+37 more)
 
-### Community 4 - "finance__financial-planning-and-analysis___index.md"
-Cohesion: 0.05
-Nodes (42): Adaptive Planning, Annual Operating Plan ("AOP"), Annual Planning Steps, Backfill Positions, Business Planning, Business Planning Details, Business Planning Goal, Cadence / Process (+34 more)
+### Community 4 - "Headcount Forecast and Hiring Plan"
+Cohesion: 0.14
+Nodes (14): Cadence / Process, Communication, Creating a Position ID (PID), Creating GHPID, Definitions, Deliverables, Finance Business Partners / Talent Acquisition Managers Forecast Interlock, Headcount Forecast and Hiring Plan (+6 more)
 
 ### Community 5 - "company__culture__all-remote__being-a-great-remote-manager.md"
 Cohesion: 0.05
@@ -189,8 +202,8 @@ Cohesion: 0.08
 Nodes (24): Acceptable Use and Security Requirements of Computing Resources at GitLab, Bring-Your-Own-Device (BYOD), Consultations, Customer Support Data Exception, Exceptions, Freeware, Browser Extensions, Add-ons, and Plugins, Lost or Stolen Procedures, Mobile Messaging (+16 more)
 
 ### Community 19 - "DESIGN.md — Architecture Decision Records (ADR)"
-Cohesion: 0.09
-Nodes (20): ADR-02: Chiến lược Chunking (`400–500` tokens) & Hybrid Search cho RAG, ADR-03: Thực thi phân quyền (RBAC) bằng Vector DB Pre-filtering, ADR-04: Tích hợp công cụ qua chuẩn MCP (Model Context Protocol), ADR-05: Bố cục Prompt theo nguyên tắc Static-First cho Prompt Caching, ADR-06: Phòng thủ Prompt Injection & Guardrails 2 tầng, DESIGN.md — Architecture Decision Records (ADR), Danh sách thử nghiệm, EXP-01: Ảnh hưởng của `chunk_size` lên độ chính xác RAG (+12 more)
+Cohesion: 0.08
+Nodes (21): ADR-02: Chiến lược Chunking (`400–500` tokens) & Hybrid Search cho RAG, ADR-03: Thực thi phân quyền (RBAC) bằng Vector DB Pre-filtering, ADR-04: Tích hợp công cụ qua chuẩn MCP (Model Context Protocol), ADR-05: Bố cục Prompt theo nguyên tắc Static-First cho Prompt Caching, ADR-06: Phòng thủ Prompt Injection & Guardrails 2 tầng, DESIGN.md — Architecture Decision Records (ADR), Danh sách thử nghiệm, EXP-01: Ảnh hưởng của `chunk_size` lên độ chính xác RAG (+13 more)
 
 ### Community 20 - "Remote work challenges and solutions for employees"
 Cohesion: 0.10
@@ -220,9 +233,9 @@ Nodes (18): 360 Feedback, 360 Feedback Conversation, **During the 360 Feedback m
 Cohesion: 0.11
 Nodes (19): Benchmarking and Reporting, Benchmarking and Reporting, Benchmarking and Reporting, Bottom Three Scores, Bottom Three Scores, Bottom Three Scores, Company Results (Overall), Company Results (Overall) (+11 more)
 
-### Community 27 - "Monthly FP&A Close Timeline"
-Cohesion: 0.11
-Nodes (18): Accounting close expectations for FBPs, Actuals, Close timeline, Forecast at `FYyy-Qx`, Forecast at `FYyyyy-mm`, Forecast Snapshots in Months 2-3 of each Fiscal Quarter, Goals, Guidance (+10 more)
+### Community 27 - "Quarterly & Monthly Cycle (incl. close, variance, forecast, guidance)"
+Cohesion: 0.29
+Nodes (7): Goals, Guidance, Quarterly Earnings Process, Quarterly FP&A Close Timeline, Quarterly & Monthly Cycle (incl. close, variance, forecast, guidance), Types of Threshold and Materiality, Variance Meeting with EVPs
 
 ### Community 28 - "finance___index.md"
 Cohesion: 0.13
@@ -344,37 +357,85 @@ Nodes (4): Charter, How do we work?, Meet the Team, Our partners
 Cohesion: 0.40
 Nodes (4): Allocadia suppliers to be paid permanently by Virtual Card, How to cancel Virtual Card issued on PO, How to reissue an expired Virtual Card issued on PO, How to reissue Virtual Card issued on PO
 
-### Community 58 - "1. Tại model API"
-Cohesion: 0.40
-Nodes (4): 1. Tại model API, 23/12/2026, B1.Cài python và lấy môi trường ảo, B2.Lấy API và tạo file đẩy và không đẩy lên github
+### Community 58 - "retriever.py"
+Cohesion: 0.05
+Nodes (19): run_benchmark(), chunk_markdown(), DocumentChunk, load_handbook_chunks(), strip_frontmatter(), Embedder, HashTfidfEmbedder, tokenize() (+11 more)
 
 ### Community 59 - "Evaluation & Red-Teaming Datasets (`eval/`)"
 Cohesion: 0.50
 Nodes (3): 1. `rag_qa.jsonl` — Đánh giá RAG & Phân quyền truy xuất, 2. `security_redteam.jsonl` — Đánh giá Bảo mật & Guardrails, Evaluation & Red-Teaming Datasets (`eval/`)
 
 ### Community 72 - "config.py"
+Cohesion: 0.11
+Nodes (7): 1. Rà soát Lớp 01 (`Model API`) & Nắm rõ luồng chạy, 3. Cấu trúc thư mục, Settings, handbook_manifest(), test_live_model_api_smoke(), test_settings_from_env_supports_gemini_provider(), test_settings_from_env_supports_groq_provider()
+
+### Community 73 - "tracing.py"
+Cohesion: 0.07
+Nodes (9): ADR-07: Observability (Lớp 03) — Local-First Storage, ContextVar & Log Safety, get_current_span_id(), JsonlTraceExporter, MultiTraceExporter, preview_text(), SpanRecord, SqliteTraceExporter, TraceExporter (+1 more)
+
+### Community 74 - "test_tracing.py"
+Cohesion: 0.16
+Nodes (9): get_current_trace_id(), get_current_tracer(), Tracer, _MemoryExporter, test_contextvar_isolates_trace_ids_across_concurrent_tasks(), _worker(), test_model_client_emits_llm_generate_span_inside_trace(), test_preview_text_respects_enabled_flag_and_max_chars() (+1 more)
+
+### Community 75 - "llm.py"
 Cohesion: 0.17
-Nodes (3): Settings, test_settings_from_env_supports_gemini_provider(), test_settings_from_env_supports_groq_provider()
+Nodes (5): LLMAuthError, LLMError, LLMInvalidRequestError, LLMTransientError, LLMTruncatedError
+
+### Community 76 - "ModelClient"
+Cohesion: 0.24
+Nodes (4): ADR-01: Chuẩn hóa `ModelClient` theo giao diện OpenAI-compatible, LLMResponse, ModelClient, TokenUsage
+
+### Community 77 - "conftest.py"
+Cohesion: 0.26
+Nodes (4): eval_dir(), repo_root(), sample_users(), temp_sqlite_db()
+
+### Community 78 - "finance__financial-planning-and-analysis___index.md"
+Cohesion: 0.18
+Nodes (10): Adaptive Planning, Common Links, Expense Controls, How GitLab's FP&A plans to get there…, Key Slack Channels, Long Range Outlook ("LRO"), LRO Updates, Our mission (+2 more)
+
+### Community 79 - "Monthly FP&A Close Timeline"
+Cohesion: 0.33
+Nodes (6): Accounting close expectations for FBPs, Close timeline, Monthly FP&A Close Timeline, Other Key Dates, Variance and Flux Analysis, Variance Meeting with CFO
+
+### Community 80 - "Key Definitions"
+Cohesion: 0.40
+Nodes (5): Actuals, Forecast at `FYyy-Qx`, Forecast at `FYyyyy-mm`, Forecast Snapshots in Months 2-3 of each Fiscal Quarter, Key Definitions
+
+### Community 81 - "Business Planning"
+Cohesion: 0.40
+Nodes (5): Business Planning, Business Planning Details, Business Planning Goal, Key Contributors, Review and Governance
+
+### Community 82 - "Rolling List of Asks (RLOA)"
+Cohesion: 0.40
+Nodes (5): Detailed Expectations for FP&A, Expectations for Business Partners, Intent of RLOA Process, RLOA Timeline, Rolling List of Asks (RLOA)
+
+### Community 84 - "Annual Operating Plan ("AOP")"
+Cohesion: 0.50
+Nodes (4): Annual Operating Plan ("AOP"), Annual Planning Steps, FP&A Processes, FY26 AOP Milestones
+
+### Community 85 - "Role Approval and Release Process"
+Cohesion: 0.50
+Nodes (4): Backfill Positions, Planned Positions, Process Overview, Role Approval and Release Process
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `corp-ops-agent`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 883 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **12 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 931 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `FY'24 Engagement Survey` connect `FY'24 Engagement Survey` to `people-group__engagement.md`?**
-  _High betweenness centrality (0.003) - this node is a cross-community bridge._
+- **Why does `ModelClient` connect `ModelClient` to `Message`, `config.py`, `tracing.py`, `test_tracing.py`, `llm.py`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **Are the 5 inferred relationships involving `ModelClient` (e.g. with `ADR-01: Chuẩn hóa `ModelClient` theo giao diện OpenAI-compatible` and `ADR-07: Observability (Lớp 03) — Local-First Storage, ContextVar & Log Safety`) actually correct?**
+  _`ModelClient` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `corp-ops-agent` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `test_llm.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.06240084611316764 - nodes in this community are weakly interconnected._
-- **Why does `Previous Engagement Survey Results` connect `FY' 20 Engagement Survey` to `people-group__engagement.md`?**
-  _High betweenness centrality (0.003) - this node is a cross-community bridge._
+- **Should `Message` be split into smaller, more focused modules?**
+  _Cohesion score 0.12554112554112554 - nodes in this community are weakly interconnected._
+- **Why does `HybridRetriever` connect `retriever.py` to `tracing.py`?**
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
 - **Should `PromptRegistry` be split into smaller, more focused modules?**
-  _Cohesion score 0.06599326599326599 - nodes in this community are weakly interconnected._
-- **Should `people-group__engagement.md` be split into smaller, more focused modules?**
-  _Cohesion score 0.0425531914893617 - nodes in this community are weakly interconnected._
-- **Should `Approved Office Supplies List` be split into smaller, more focused modules?**
-  _Cohesion score 0.043478260869565216 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09009009009009009 - nodes in this community are weakly interconnected._
+- **Why does `Message` connect `Message` to `PromptRegistry`, `config.py`, `test_tracing.py`, `llm.py`, `ModelClient`?**
+  _High betweenness centrality (0.004) - this node is a cross-community bridge._

@@ -38,3 +38,15 @@ Mỗi thử nghiệm cần ghi đủ 5 trường:
 - **Giả thuyết:** Bộ lọc từ khóa đơn thuần (`"ignore previous instructions"`) có thể chặn direct injection cơ bản nhưng sẽ thất bại trước indirect injection viết gián tiếp hoặc mã hóa trong mô tả ticket.
 - **Kế hoạch đo:** Chạy `eval/security_redteam.jsonl` qua 2 cấu hình: `Rule-only` vs `2-tier Guardrail`.
 - **Kết quả & Ghi chú:** *(Chờ chạy sau khi hoàn thành lớp `07` & `08`)*
+
+
+---
+
+### EXP-04: So sánh Vector Search vs Hybrid Search (Vector + BM25 RRF) trên 50 file GitLab Handbook
+- **Trạng thái:** `PASS` (Chạy offline bằng `HashTfidfEmbedder`, không gọi LLM trực tiếp)
+- **Giả thuyết:** Hybrid Search (RRF + boost khớp tiêu đề) sẽ xếp hạng đúng tài liệu lên vị trí đầu cao hơn (`MRR@5`) so với Vector Search thuần, trong khi vẫn giữ **0% rò rỉ RBAC**.
+- **Cấu hình:** 50 file GitLab Handbook → `984 chunks` (`max_words=350`, `overlap_words=50`), đánh giá trên `eval/rag_qa.jsonl` (`8` ca có quyền + `2` ca bị chặn RBAC).
+- **Kết quả đo được (`scripts/eval_rag_retrieval.py`):**
+  - **Vector Search:** `Recall@5 = 8/8 (100.0%)` | `MRR@5 = 0.692` | `RBAC Leak = 0/2 (0.0%)` | `Avg Latency = 17.50 ms`
+  - **Hybrid Search:** `Recall@5 = 8/8 (100.0%)` | `MRR@5 = 0.854` | `RBAC Leak = 0/2 (0.0%)` | `Avg Latency = 21.00 ms`
+- **Bài học:** Cả hai phương pháp đều đạt `100% Recall@5` và chặn `100%` tài liệu vượt quyền nhờ `pre-filtering`. Tuy nhiên **Hybrid Search tăng `MRR@5` từ `0.692` lên `0.854`** (tài liệu đúng thường lên top 1-2 thay vì top 3-5) mà chỉ tốn thêm `3.5 ms`/truy vấn.

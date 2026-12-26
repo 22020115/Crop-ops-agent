@@ -17,6 +17,8 @@ from typing import Any, Literal
 from openai import APIConnectionError, APIStatusError, APITimeoutError, AsyncOpenAI
 from pydantic import BaseModel, Field
 
+from src.core.tracing import Tracer, get_current_tracer
+
 logger = logging.getLogger(__name__)
 
 
@@ -88,6 +90,7 @@ class ModelClient:
         base_url: str | None = None,
         timeout_sec: float = 30.0,
         max_retries: int = 3,
+        tracer: Tracer | None = None,
     ) -> None:
         if not api_key or not api_key.strip():
             raise ValueError("api_key không được để trống")
@@ -96,6 +99,7 @@ class ModelClient:
 
         self.model = model
         self.max_retries = max_retries
+        self._tracer = tracer
         # Tắt cơ chế retry mặc định của SDK (max_retries=0) để tự kiểm soát backoff & logging
         self._client = AsyncOpenAI(
             api_key=api_key,
@@ -111,7 +115,41 @@ class ModelClient:
         max_tokens: int = 1024,
         response_format: dict[str, Any] | None = None,
     ) -> LLMResponse:
-        """Gửi danh sách Message tới LLM, tự động đo latency và retry có chọn lọc."""
+        """Gửi danh sách Message tới LLM, tự động đo latency, ghi trace và retry có chọn lọc."""
+        active_tracer = self._tracer or get_current_tracer()
+        if active_tracer is None:
+            return await self._generate_with_retry(
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                response_format=response_format,
+            )
+
+        with active_tracer.start_span("llm.generate", model=self.model) as span:
+            res = await self._generate_with_retry(
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                response_format=response_format,
+            )
+            span.attributes.update(
+                {
+                    "finish_reason": res.finish_reason,
+                    "prompt_tokens": res.usage.prompt_tokens,
+                    "completion_tokens": res.usage.completion_tokens,
+                    "cached_tokens": res.usage.cached_tokens,
+                    "total_tokens": res.usage.total_tokens,
+                }
+            )
+            return res
+
+    async def _generate_with_retry(
+        self,
+        messages: list[Message],
+        temperature: float,
+        max_tokens: int,
+        response_format: dict[str, Any] | None,
+    ) -> LLMResponse:
         loop = asyncio.get_running_loop()
         payload_messages = [{"role": m.role, "content": m.content} for m in messages]
         last_error: Exception | None = None

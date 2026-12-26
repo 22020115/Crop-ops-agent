@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "src/config.py": {
-    "mtime": 1798036775.382442,
-    "seen": 1798107807.197526,
-    "ast_hash": "4f5e616876009fefb4d148d8e28dd573",
+    "mtime": 1798300105.4160998,
+    "seen": 1798300239.9023676,
+    "ast_hash": "5a3c4cd0dfb772f857e77b6f7175036a",
     "semantic_hash": ""
   },
   "src/core/__init__.py": {
@@ -66,27 +66,27 @@
     "semantic_hash": ""
   },
   "src/core/llm.py": {
-    "mtime": 1798023745.0666778,
-    "seen": 1798107807.197526,
-    "ast_hash": "fab1890ff32b36ae05111bd49aeaabea",
+    "mtime": 1798300105.5290308,
+    "seen": 1798300239.9023676,
+    "ast_hash": "1efdc1ddbab96ab409e32d0b4eb36b3e",
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1797520669.0715885,
-    "seen": 1798107807.197526,
-    "ast_hash": "8f01b5bb119471d12edc43071b477018",
+    "mtime": 1798300221.6746907,
+    "seen": 1798300239.9023676,
+    "ast_hash": "462b38e38f594f2cbd18e86804d1be63",
     "semantic_hash": ""
   },
   "Diary.md": {
-    "mtime": 1798033837.49311,
-    "seen": 1798107807.197526,
-    "ast_hash": "10d779d5b498ca94b7a866b2192d2953",
+    "mtime": 1798120255.5939643,
+    "seen": 1798300239.9023676,
+    "ast_hash": "857261e79663ae4f72c0de984a99dcd0",
     "semantic_hash": ""
   },
   "EXPERIMENTS.md": {
-    "mtime": 1797520669.0987365,
-    "seen": 1798107807.197526,
-    "ast_hash": "faaa740afd66d1596591fa75be2f88a2",
+    "mtime": 1798300221.7253745,
+    "seen": 1798300239.9023676,
+    "ast_hash": "2de868c33237300452a77eda93bcfc46",
     "semantic_hash": ""
   },
   "IDEA.md": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797520669.0524306,
-    "seen": 1798107807.197526,
-    "ast_hash": "ef7af5e6635bbb44ec71ab57475837a6",
+    "mtime": 1798122171.473439,
+    "seen": 1798300239.9023676,
+    "ast_hash": "51621e58157a9f7ca1d65d43587fb916",
     "semantic_hash": ""
   },
   "Tests/eval/README.md": {
@@ -435,6 +435,54 @@
     "mtime": 1798108522.9428217,
     "seen": 1798108550.4630015,
     "ast_hash": "c5a9756e04aa2c3373c85851b814a0cb",
+    "semantic_hash": ""
+  },
+  "Tests/unit/test_rag.py": {
+    "mtime": 1798300130.9324467,
+    "seen": 1798300239.9023676,
+    "ast_hash": "f0fcb8f0a9412cfc69ad5becbc019149",
+    "semantic_hash": ""
+  },
+  "Tests/unit/test_tracing.py": {
+    "mtime": 1798300105.5605886,
+    "seen": 1798300239.9023676,
+    "ast_hash": "f64b7d37509befced4c87239292dfc81",
+    "semantic_hash": ""
+  },
+  "scripts/eval_rag_retrieval.py": {
+    "mtime": 1798300165.3185928,
+    "seen": 1798300239.9023676,
+    "ast_hash": "b6be9e59b603a8c9d392f84190d25b41",
+    "semantic_hash": ""
+  },
+  "src/core/tracing.py": {
+    "mtime": 1798300105.3126147,
+    "seen": 1798300239.9023676,
+    "ast_hash": "8d9340f2344ca57bc635fb3ec234d113",
+    "semantic_hash": ""
+  },
+  "src/rag/__init__.py": {
+    "mtime": 1798300130.7802622,
+    "seen": 1798300239.9023676,
+    "ast_hash": "046f4de31be462a2a7d89480e07a5fd4",
+    "semantic_hash": ""
+  },
+  "src/rag/chunker.py": {
+    "mtime": 1798300130.8167334,
+    "seen": 1798300239.9023676,
+    "ast_hash": "6028a13773d31abe8423363e9b9bf944",
+    "semantic_hash": ""
+  },
+  "src/rag/embeddings.py": {
+    "mtime": 1798300130.856521,
+    "seen": 1798300239.9023676,
+    "ast_hash": "a3ecbacee948a82d0d4898d0d320141b",
+    "semantic_hash": ""
+  },
+  "src/rag/retriever.py": {
+    "mtime": 1798300130.8970869,
+    "seen": 1798300239.9023676,
+    "ast_hash": "24954deab1638fa74b9ef069daeafea1",
     "semantic_hash": ""
   }
 }

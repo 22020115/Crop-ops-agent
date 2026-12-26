@@ -69,3 +69,20 @@ Tài liệu này ghi lại các quyết định kỹ thuật cốt lõi của `c
   2. Kiến trúc 2 tầng: **Tầng nhanh (<5ms, 0 đồng)** dùng regex + PII masking; **Tầng ngữ nghĩa** dùng classifier/LLM judge kiểm tra nội dung đáng ngờ + Human-in-the-Loop cho tool ghi/xóa.
 - **Decision:** Chọn phương án **2**.
 - **Trade-offs:** Tăng nhẹ độ trễ ở các câu hỏi nghi vấn hoặc thao tác ghi dữ liệu, nhưng giảm đáng kể tỷ lệ lọt tấn công tinh vi mà regex đơn thuần không bắt được.
+
+
+---
+
+## ADR-07: Observability (Lớp 03) — Local-First Storage, ContextVar & Log Safety
+
+- **Context:** Hệ thống cần theo dõi trọn vẹn đường đi của một request (`trace_id`, từng `span`, `latency_ms`, `token usage`, `cached_tokens`) để debug nhanh khi AI trả lời sai hoặc chậm, nhưng chưa cần dựng hạ tầng Docker nặng ngay ở giai đoạn phát triển từng lớp.
+- **Decisions & Trade-offs:**
+  1. **Storage Backend — Local-first (`JSONL` + `SQLite`) qua `TraceExporter`:**
+     - *Ưu điểm:* 0 phụ thuộc ngoài, không cần Docker; dễ đọc log trực tiếp (`traces.jsonl`) và truy vấn thống kê SQL (`traces.db`). Thiết kế qua interface `TraceExporter` nên có thể gắn thêm `LangfuseExporter` / `OpenTelemetryExporter` ở Chặng 4 mà **không phải sửa code nghiệp vụ**.
+     - *Nhược điểm:* Không có giao diện web trực quan ngay lập tức như Langfuse UI; dữ liệu nằm cục bộ trên 1 máy (cần exporter tập trung khi chạy nhiều worker).
+  2. **Truyền `trace_id` — `contextvars.ContextVar`:**
+     - *Ưu điểm:* An toàn cho `async/await`, tự động cô lập `trace_id` giữa các request chạy song song và tự động kế thừa xuống các lớp sâu (`ModelClient`, `HybridRetriever`) mà **không làm phình signature của các hàm**.
+     - *Nhược điểm:* Ngữ cảnh ẩn (implicit context) — lập trình viên cần lưu ý nếu tự tạo `ThreadPoolExecutor` rời mà không copy context.
+  3. **An toàn dữ liệu trong Log (`TRACE_LOG_CONTENT` + `preview_text`):**
+     - *Ưu điểm:* Tuyệt đối không ghi API key/credentials; cho phép bật/tắt hoặc cắt gọn nội dung prompt/response (`max_chars=500`) để tránh phình file log và giảm rủi ro lộ PII trước khi Lớp 08 hoàn thiện.
+     - *Nhược điểm:* Khi tắt `TRACE_LOG_CONTENT=false` ở production, việc tái hiện lại nguyên văn câu hỏi lỗi sẽ phải dựa vào metadata hoặc audit DB riêng.

@@ -45,6 +45,9 @@ class Settings:
     llm_model: str
     llm_timeout_sec: float
     llm_max_retries: int
+    trace_enabled: bool = True
+    trace_log_content: bool = True
+    trace_log_dir: Path = REPO_ROOT / "logs"
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -71,6 +74,9 @@ class Settings:
         )
         timeout_sec = float(os.getenv("LLM_TIMEOUT_SEC", "30.0"))
         max_retries = int(os.getenv("LLM_MAX_RETRIES", "3"))
+        trace_enabled = os.getenv("TRACE_ENABLED", "true").strip().lower() in ("1", "true", "yes")
+        trace_log_content = os.getenv("TRACE_LOG_CONTENT", "true").strip().lower() in ("1", "true", "yes")
+        trace_log_dir = Path(os.getenv("TRACE_LOG_DIR", str(REPO_ROOT / "logs")))
 
         return cls(
             llm_api_key=api_key,
@@ -78,4 +84,7 @@ class Settings:
             llm_model=model,
             llm_timeout_sec=timeout_sec,
             llm_max_retries=max_retries,
+            trace_enabled=trace_enabled,
+            trace_log_content=trace_log_content,
+            trace_log_dir=trace_log_dir,
         )
