@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from src.core.tracing import get_current_trace_id, get_current_tracer
 from src.rag.retriever import HybridRetriever
+from src.security.rbac import PermissionDeniedError, RBACPolicy
 
 # --- 1. MCP Data Contracts ---
 
@@ -70,6 +71,10 @@ class SearchHandbookArgs(BaseModel):
     top_k: int = Field(default=3, ge=1, le=10)
 
 
+class ReadAuditLogsArgs(BaseModel):
+    limit: int = Field(default=20, ge=1, le=100)
+
+
 # --- 3. SQLite Schema & MCP Server ---
 
 
@@ -106,12 +111,13 @@ def init_ops_db(db_path: Path) -> None:
 
 
 class MCPServer:
-    """MCP Tool Server quản lý đăng ký, khám phá và thực thi tool có kiểm soát."""
+    """MCP Tool Server quản lý đăng ký, khám phá và thực thi tool có kiểm soát RBAC."""
 
-    def __init__(self, db_path: Path) -> None:
+    def __init__(self, db_path: Path, *, rbac_policy: RBACPolicy | None = None) -> None:
         self.db_path = db_path
         init_ops_db(db_path)
         self._tools: dict[str, _RegisteredTool] = {}
+        self.rbac_policy = rbac_policy or RBACPolicy()
 
     def register(
         self,
@@ -132,9 +138,12 @@ class MCPServer:
             handler=handler,
         )
 
-    def list_tools(self) -> list[MCPToolDefinition]:
-        """Trả về danh sách công cụ hiện có để Agent khám phá."""
-        return [tool.definition for tool in self._tools.values()]
+    def list_tools(self, *, actor_role: str | None = None) -> list[MCPToolDefinition]:
+        """Trả về danh sách công cụ hiện có (lọc theo `actor_role` nếu truyền vào)."""
+        if actor_role is None:
+            return [tool.definition for tool in self._tools.values()]
+        allowed = self.rbac_policy.allowed_tools(actor_role)
+        return [tool.definition for name, tool in self._tools.items() if name in allowed]
 
     def _write_audit(self, *, actor_id: str, actor_role: str, tool_name: str, decision: str) -> None:
         trace_id = get_current_trace_id() or "no-trace"
@@ -183,6 +192,12 @@ class MCPServer:
         if tool is None:
             self._write_audit(actor_id=actor_id, actor_role=actor_role, tool_name=name, decision="unknown_tool")
             return MCPToolResult(tool_name=name, ok=False, error=f"Không tìm thấy tool '{name}'.")
+
+        try:
+            self.rbac_policy.require_tool_access(actor_role, name)
+        except PermissionDeniedError as exc:
+            self._write_audit(actor_id=actor_id, actor_role=actor_role, tool_name=name, decision="denied_rbac")
+            return MCPToolResult(tool_name=name, ok=False, error=f"Permission denied: {exc}")
 
         try:
             parsed_args = tool.args_model.model_validate(arguments)
@@ -286,10 +301,28 @@ def create_corp_ops_mcp_server(
         args_model=UpdateTicketStatusArgs,
         handler=_update_ticket_status,  # type: ignore[arg-type]
     )
+    def _read_audit_logs(args: ReadAuditLogsArgs, _actor_id: str, _role: str) -> list[dict[str, Any]]:
+        conn = sqlite3.connect(db_path)
+        conn.row_factory = sqlite3.Row
+        try:
+            rows = conn.execute(
+                "SELECT id, trace_id, actor_id, actor_role, tool_name, decision, timestamp FROM audit_logs ORDER BY id DESC LIMIT ?",
+                (args.limit,),
+            ).fetchall()
+            return [dict(r) for r in rows]
+        finally:
+            conn.close()
+
     server.register(
         name="search_handbook",
         description="Tìm kiếm tài liệu quy định nội bộ công ty theo quyền hạn người dùng.",
         args_model=SearchHandbookArgs,
         handler=_search_handbook,  # type: ignore[arg-type]
+    )
+    server.register(
+        name="read_audit_logs",
+        description="Đọc nhật ký kiểm toán gọi công cụ (chỉ dành cho HR / IT Admin).",
+        args_model=ReadAuditLogsArgs,
+        handler=_read_audit_logs,  # type: ignore[arg-type]
     )
     return server

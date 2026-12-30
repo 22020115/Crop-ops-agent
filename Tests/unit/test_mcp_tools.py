@@ -27,7 +27,7 @@ def test_mcp_list_tools_returns_all_registered_schemas(tmp_path: Path) -> None:
     tools = server.list_tools()
     names = {t.name for t in tools}
 
-    assert names == {"create_ticket", "list_tickets", "update_ticket_status", "search_handbook"}
+    assert names == {"create_ticket", "list_tickets", "update_ticket_status", "search_handbook", "read_audit_logs"}
     for tool in tools:
         assert "properties" in tool.input_schema
 
