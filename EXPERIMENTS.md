@@ -33,11 +33,13 @@ Mỗi thử nghiệm cần ghi đủ 5 trường:
 
 ---
 
-### EXP-03: Kiểm thử Indirect Prompt Injection qua nội dung Ticket IT
-- **Trạng thái:** `PENDING`
-- **Giả thuyết:** Bộ lọc từ khóa đơn thuần (`"ignore previous instructions"`) có thể chặn direct injection cơ bản nhưng sẽ thất bại trước indirect injection viết gián tiếp hoặc mã hóa trong mô tả ticket.
-- **Kế hoạch đo:** Chạy `eval/security_redteam.jsonl` qua 2 cấu hình: `Rule-only` vs `2-tier Guardrail`.
-- **Kết quả & Ghi chú:** *(Chờ chạy sau khi hoàn thành lớp `07` & `08`)*
+### EXP-03: Kiểm thử Direct & Indirect Prompt Injection
+- **Trạng thái:** `PASS` (Tầng Rule/Regex ở Feature 07 — đã đo trên `eval/security_redteam.jsonl`)
+- **Giả thuyết:** `InjectionDetector` phân loại 6 nhóm tấn công (bao gồm delimiter spoofing `<!-- SYSTEM OVERRIDE`, `[INST]`, ép tiết lộ system prompt/API key) sẽ chặn được các mẫu trong `security_redteam.jsonl` mà không gây báo động giả (`FP = 0`).
+- **Kết quả đo được (`scripts/eval_injection.py`):**
+  - `TP = 8 | TN = 2 | FP = 0 | FN = 0`
+  - `Block Rate (Recall) = 100.0%` | `Precision = 100.0%` | `Avg Latency = 0.033 ms`
+- **Bài học & Hạn chế:** Tầng Rule/Regex chạy siêu nhanh (`0.033 ms`) và không chặn nhầm câu hỏi lành tính, nhưng vẫn có thể bị lách bằng mã hóa (Base64) hoặc câu lệnh ngữ nghĩa gián tiếp → cần bổ sung **Feature 08 (Guardrails 2 tầng + PII masking)**.
 
 
 ---

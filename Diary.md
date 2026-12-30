@@ -51,3 +51,17 @@ NOTE : tên môi trường, code
 - Đã cập nhật bảng chức năng file/folder mới nhất vào `README.md`.
 - Lưu ý trước khi đẩy lên GitHub: kiểm tra `git status` để chắc chắn `.env` và `.venv/` không bị commit.
 - Bước tiếp theo: Triển khai **Lớp 03 (`Log · Trace`)**.
+
+
+---
+
+# 30/12/2026
+## 1. Tổ chức lại GitHub Flow & Hoàn thiện tới Feature 07
+- Thiết lập nhánh tích hợp `develop` và bộ branch `feature/01-model-api` → `feature/07-prompt-injection`, kèm `.github/pull_request_template.md` (5 mục: Problem, Decision, Implementation, Evidence, Reflection) và `docs/features/01..07.md`.
+- **Feature 05 (`MCP & Tools`):** Xây dựng `src/mcp/server.py` (`MCPServer`, `list_tools`, `call_tool`, Pydantic validation, SQLite `tickets` + `audit_logs`, span `mcp.call_tool`).
+- **Feature 06 (`Phân quyền RBAC`):** Xây dựng `src/security/rbac.py` (`RBACPolicy`, `PermissionDeniedError`), khóa cả tầng `list_tools(actor_role=...)` lẫn `call_tool(...)`, ghi `denied_rbac` vào `audit_logs`.
+- **Feature 07 (`Prompt Injection`):** Xây dựng `src/security/injection.py` (`InjectionDetector`, `filter_safe_rag_chunks` chống indirect injection trong RAG/ticket) + `scripts/eval_injection.py`.
+- **Kết quả kiểm chứng:**
+  - `pytest -m "unit or security"`: **37/37 passed** (`2.65s`).
+  - `eval_injection.py`: `TP=8 | TN=2 | FP=0 | FN=0` (**100% Block Rate**, `0.033 ms` latency).
+- **Bước tiếp theo:** Triển khai **Feature 08 (`Guardrails`)**, **Feature 09 (`Prompt Caching`)**, **Feature 10 (`Orchestrator`)** rồi release vào `main`.
