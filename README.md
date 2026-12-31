@@ -55,10 +55,12 @@ flowchart LR
 | `src/core/llm.py` | **Lớp 01 (Model API):** Wrapper `ModelClient` chuẩn OpenAI-compatible, phân loại lỗi `fail-fast` vs `retry`, chuẩn hóa `TokenUsage` (có `cached_tokens`). |
 | `src/core/prompts.py` | **Lớp 02 (System Prompt):** `PromptRegistry` nạp prompt từ `prompts/*.toml` theo version, giữ `system` message tĩnh 100% (ADR-05). |
 | `src/core/tracing.py` | **Lớp 03 (Log · Trace):** `Tracer` dùng `contextvars` + `JsonlTraceExporter` / `SqliteTraceExporter`. |
+| `src/core/caching.py` | **Lớp 09 (Prompt Caching):** `PromptCacheManager` tách Static-Prefix / Dynamic-Suffix & theo dõi cache hit. |
 | `src/rag/` | **Lớp 04 (RAG):** `chunker.py` (heading-aware), `embeddings.py`, `retriever.py` (`Vector` + `Hybrid BM25 RRF` + RBAC pre-filter). |
 | `src/mcp/server.py` | **Lớp 05 (MCP · Tools):** `MCPServer` chuẩn hóa tool discovery, Pydantic validation & SQLite ticketing/audit. |
-| `src/security/` | **Lớp 06–07 (RBAC & Prompt Injection):** `rbac.py` (least-privilege tool/doc access), `injection.py` (direct & indirect injection detector). |
-| `docs/features/` | Hồ sơ nghiệm thu từng Feature (`01-model-api.md` → `07-prompt-injection.md`) theo 5 phần: Problem, Decision, Implementation, Evidence, Reflection. |
+| `src/security/` | **Lớp 06–08 (RBAC, Injection, Guardrails):** `rbac.py`, `injection.py`, `guardrails.py` (Input PII/Base64/Classifier + Output Schema/Grounding). |
+| `src/orchestrator/agent.py` | **Lớp 10 (Orchestrator):** `CorpOpsOrchestrator` điều phối trọn bộ 10 lớp, budget/loop check, HITL, idempotency & repair-loop. |
+| `docs/features/` | Hồ sơ nghiệm thu từng Feature (`01-model-api.md` → `10-orchestrator.md`) theo 5 phần: Problem, Decision, Implementation, Evidence, Reflection. |
 | `prompts/corp_ops_v1.toml` | Nội dung System Prompt phiên bản `1.0.0`, tách khỏi code để dễ diff qua Git. |
 | `data/raw/gitlab_handbook/` | 50 tài liệu Markdown thực tế từ GitLab Handbook kèm `manifest.json` gắn nhãn quyền (`suggested_acl_roles`). |
 | `eval/` | Bộ kiểm thử chuẩn: `rag_qa.jsonl` (RAG + RBAC), `security_redteam.jsonl` (tấn công injection/vượt quyền). |
@@ -99,14 +101,16 @@ pytest -m integration
 
 ## 5. Kết quả đo lường (Benchmarks)
 
-> Số liệu cập nhật thực tế đến **Feature 07** (chi tiết xem tại [EXPERIMENTS.md](EXPERIMENTS.md) và [docs/features/](docs/features/)).
+> Số liệu cập nhật thực tế cho đủ **10/10 Features** (chi tiết xem tại [EXPERIMENTS.md](EXPERIMENTS.md) và [docs/features/](docs/features/)).
 
 | Hạng mục | Chỉ số đo | Mục tiêu (Target) | Kết quả hiện tại |
 | :--- | :--- | :---: | :---: |
 | **Độ chính xác RAG (Offline)** | `Recall@5` / `MRR@5` (Hybrid vs Vector) | $\ge 85\%$ | `100.0%` / `0.854` (vs `0.692` Vector) |
 | **Phân quyền (RBAC)** | Tỷ lệ không rò rỉ tài liệu & tool sai quyền | $100\%$ | `100%` (`0/2` RAG leak, `6/6` security tests pass) |
 | **Chống Injection** | Block Rate trên `security_redteam.jsonl` | $\ge 90\%$ | `100.0%` (`TP=8, TN=2, FP=0, FN=0`, `0.033 ms`) |
-| **Prompt Caching** | Tỷ lệ `cached_tokens / prompt_tokens` | $\ge 70\%$ | `TBD (Feature 09)` |
+| **Guardrails (Input/Output)** | PII/Base64/Classifier & Schema/Grounding | $100\%$ | `Input 6/6`, `Output 4/4` (`0.37 ms`) |
+| **Prompt Caching** | Tỷ lệ `cached_tokens / prompt_tokens` | $\ge 70\%$ | `87.9%` (`9/10` hits, ước tính giảm `66.0%` chi phí input; vs `0.0%` Dynamic-first) |
+| **Orchestrator (E2E)** | Kịch bản tích hợp 10 lớp (`eval_e2e.py`) | Pass | `4/4` kịch bản pass · `35` trace spans · `46/46` pytest pass |
 
 ---
 
