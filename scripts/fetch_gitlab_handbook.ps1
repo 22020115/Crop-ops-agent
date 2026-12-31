@@ -67,9 +67,10 @@ foreach ($sec in $Sections) {
 
         $added++
         $idx = $Manifest.Count + 1
+        $relLocalPath = "data/raw/gitlab_handbook/$($sec.Category)/$relName"
         $Manifest += [PSCustomObject]@{
             index = $idx
-            local_path = $outFile
+            local_path = $relLocalPath
             repo_path = $item.path
             source_url = "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/$($item.path)"
             category = $sec.Category

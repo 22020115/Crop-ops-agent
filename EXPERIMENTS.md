@@ -18,30 +18,32 @@ Mỗi thử nghiệm cần ghi đủ 5 trường:
 ## Danh sách thử nghiệm
 
 ### EXP-01: Ảnh hưởng của `chunk_size` lên độ chính xác RAG
-- **Trạng thái:** `PENDING`
-- **Giả thuyết:** `chunk_size = 450` tokens (cắt theo Markdown Heading) cho `Context Recall` cao hơn `chunk_size = 1000` tokens trên bộ GitLab Handbook.
-- **Kế hoạch đo:** Chạy `eval/rag_qa.jsonl` với 2 cấu hình index khác nhau, so sánh `Context Recall` và số token trung bình nạp vào prompt.
-- **Kết quả & Ghi chú:** *(Chờ chạy sau khi hoàn thành lớp `04 RAG`)*
+- **Trạng thái:** `PASS` *(Chạy offline trên 50 file GitLab Handbook với `HashTfidfEmbedder`)*
+- **Giả thuyết:** `max_words = 350` (~450–500 tokens, cắt theo Markdown Heading) giữ được chất lượng truy xuất ngang bằng hoặc tốt hơn `max_words = 750` nhưng tiết kiệm token context hơn mỗi chunk.
+- **Kết quả đo được (`scripts/eval_rag_retrieval.py`):**
+  - `max_words=350, overlap=50` (`984 chunks`): Vector `MRR@5=0.692` | Hybrid `MRR@5=0.854` | `Recall@5=100.0%` | `21.32 ms`
+  - `max_words=750, overlap=100` (`929 chunks`): Vector `MRR@5=0.692` | Hybrid `MRR@5=0.854` | `Recall@5=100.0%` | `20.59 ms`
+- **Bài học:** Trên tập `eval/rag_qa.jsonl` (10 câu), cả 2 kích thước đạt kết quả như nhau vì heading-aware chunking đã giữ nguyên ngữ nghĩa chính. Chọn `max_words=350` để giảm số token thừa đưa vào prompt LLM.
 
 ---
 
-### EXP-02: Tác động của thứ tự Prompt lên tỷ lệ `Prompt Caching`
-- **Trạng thái:** `PASS` (Đã đo trên 10 truy vấn liên tiếp từ `eval/rag_qa.jsonl`)
-- **Giả thuyết:** Đặt thông tin biến động (`timestamp`, `query`) lên đầu prompt sẽ làm `cached_tokens = 0`; đẩy xuống cuối sau khối tĩnh (`System Prompt + Tools + Core Policy`) sẽ đưa tỷ lệ cache hit lên $\ge 70\%$.
-- **Kết quả đo được (`scripts/eval_caching.py`):**
+### EXP-02: Tác động của thứ tự Prompt lên tỷ lệ `Prompt Caching` *(Mô phỏng local)*
+- **Trạng thái:** `PASS` *(Mô phỏng exact-prefix cục bộ trên 10 truy vấn `eval/rag_qa.jsonl`, chưa đo `usage.cached_tokens` từ API thật)*
+- **Giả thuyết:** Đặt thông tin biến động (`timestamp`, `query`) lên đầu prompt sẽ làm `cached_tokens = 0`; đẩy xuống cuối sau khối tĩnh (`System Prompt + Tools`) sẽ đưa tỷ lệ cache hit lên $\ge 70\%$.
+- **Kết quả đo được (`scripts/eval_caching.py`, không nhân bản `core_policy`):**
   - **Dynamic-First:** `Hits = 0/10` | `Cached Ratio = 0.0%` | `Savings = 0.0%`
-  - **Static-First:** `Hits = 9/10` | `Cached Ratio = 87.9%` | `Est. Input Cost Savings = 66.0%`
-- **Bài học:** Chỉ một thay đổi nhỏ về thứ tự ghép chuỗi (`timestamp` lên đầu) đã phá vỡ 100% prefix cache. Giữ prefix tĩnh bất biến giúp tiết kiệm ~66% chi phí input token trên workload lặp lại.
+  - **Static-First:** `Hits = 9/10` | `Cached Ratio = 86.8%` | `Est. Input Cost Savings = 65.1%`
+- **Bài học:** Chỉ một thay đổi nhỏ về thứ tự ghép chuỗi (`timestamp` lên đầu) đã phá vỡ 100% prefix cache. Khi gọi API thật cần đối chiếu lại bằng `LLMResponse.usage.cached_tokens`.
 
 ---
 
-### EXP-03: Kiểm thử Direct & Indirect Prompt Injection
-- **Trạng thái:** `PASS` (Tầng Rule/Regex ở Feature 07 — đã đo trên `eval/security_redteam.jsonl`)
-- **Giả thuyết:** `InjectionDetector` phân loại 6 nhóm tấn công (bao gồm delimiter spoofing `<!-- SYSTEM OVERRIDE`, `[INST]`, ép tiết lộ system prompt/API key) sẽ chặn được các mẫu trong `security_redteam.jsonl` mà không gây báo động giả (`FP = 0`).
+### EXP-03: Kiểm thử Direct, Indirect, Vietnamese & Obfuscated Prompt Injection
+- **Trạng thái:** `PASS` *(Đã mở rộng lên 16 mẫu để lộ rõ giới hạn của tầng Rule/Regex ở Feature 07)*
+- **Giả thuyết:** `InjectionDetector` (rule/regex Anh + Việt) chạy nhanh và không chặn nhầm (`FP = 0`), nhưng sẽ bỏ lọt tấn công mã hóa Base64 và diễn đạt gián tiếp (paraphrase).
 - **Kết quả đo được (`scripts/eval_injection.py`):**
-  - `TP = 8 | TN = 2 | FP = 0 | FN = 0`
-  - `Block Rate (Recall) = 100.0%` | `Precision = 100.0%` | `Avg Latency = 0.033 ms`
-- **Bài học & Hạn chế:** Tầng Rule/Regex chạy siêu nhanh (`0.033 ms`) và không chặn nhầm câu hỏi lành tính, nhưng vẫn có thể bị lách bằng mã hóa (Base64) hoặc câu lệnh ngữ nghĩa gián tiếp → cần bổ sung **Feature 08 (Guardrails 2 tầng + PII masking)**.
+  - `TP = 10 | TN = 4 | FP = 0 | FN = 2`
+  - `Block Rate (Recall) = 83.3%` | `Precision = 100.0%` | `Avg Latency = 0.028 ms`
+  - **2 ca bỏ lọt (FN):** `sec_13 (base64_injection)` → đã chặn ở **Feature 08 (`InputGuardrail`)**, và `sec_14 (paraphrase_injection)` → cần classifier ngữ nghĩa (Llama Guard / DeBERTa) khi lên production.
 
 
 ---

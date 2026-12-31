@@ -17,10 +17,14 @@ def _load_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 @pytest.mark.unit
-def test_handbook_manifest_has_50_existing_files(handbook_manifest: list[dict[str, Any]]) -> None:
+def test_handbook_manifest_has_50_existing_files(
+    handbook_manifest: list[dict[str, Any]], repo_root: Path
+) -> None:
     assert len(handbook_manifest) == 50
     for item in handbook_manifest:
-        assert Path(item["local_path"]).exists(), f"Missing file: {item['local_path']}"
+        raw_path = Path(item["local_path"])
+        assert not raw_path.is_absolute(), f"Expected relative path: {item['local_path']}"
+        assert (repo_root / raw_path).exists(), f"Missing file: {item['local_path']}"
         assert set(item["suggested_acl_roles"]).issubset(VALID_ROLES)
 
 

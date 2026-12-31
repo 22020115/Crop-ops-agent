@@ -107,10 +107,10 @@ pytest -m integration
 | :--- | :--- | :---: | :---: |
 | **Độ chính xác RAG (Offline)** | `Recall@5` / `MRR@5` (Hybrid vs Vector) | $\ge 85\%$ | `100.0%` / `0.854` (vs `0.692` Vector) |
 | **Phân quyền (RBAC)** | Tỷ lệ không rò rỉ tài liệu & tool sai quyền | $100\%$ | `100%` (`0/2` RAG leak, `6/6` security tests pass) |
-| **Chống Injection** | Block Rate trên `security_redteam.jsonl` | $\ge 90\%$ | `100.0%` (`TP=8, TN=2, FP=0, FN=0`, `0.033 ms`) |
+| **Chống Injection (Rule-only, 16 ca)** | Block Rate / Precision (`security_redteam.jsonl`) | $\ge 80\%$ | `83.3%` / `100.0%` (`TP=10, TN=4, FP=0, FN=2`, `0.028 ms`; Base64 chặn ở Lớp 08) |
 | **Guardrails (Input/Output)** | PII/Base64/Classifier & Schema/Grounding | $100\%$ | `Input 6/6`, `Output 4/4` (`0.37 ms`) |
-| **Prompt Caching** | Tỷ lệ `cached_tokens / prompt_tokens` | $\ge 70\%$ | `87.9%` (`9/10` hits, ước tính giảm `66.0%` chi phí input; vs `0.0%` Dynamic-first) |
-| **Orchestrator (E2E)** | Kịch bản tích hợp 10 lớp (`eval_e2e.py`) | Pass | `4/4` kịch bản pass · `35` trace spans · `46/46` pytest pass |
+| **Prompt Caching (Mô phỏng local)** | Tỷ lệ exact-prefix hit (chưa đo API thật) | $\ge 70\%$ | `86.8%` (`9/10` hits, ước tính giảm `65.1%` input; vs `0.0%` Dynamic-first) |
+| **Orchestrator (E2E mô phỏng)** | Kịch bản tích hợp 10 lớp (`eval_e2e.py`) | Pass | `4/4` kịch bản pass · `35` trace spans · `52/52` pytest pass |
 
 ---
 

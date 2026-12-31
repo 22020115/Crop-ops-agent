@@ -16,12 +16,12 @@ from src.rag.chunker import load_handbook_chunks
 from src.rag.retriever import HybridRetriever, SearchMode
 
 
-def run_benchmark(top_k: int = 5) -> None:
+def run_benchmark(top_k: int = 5, max_words: int = 350, overlap_words: int = 50) -> None:
     manifest_path = REPO_ROOT / "data" / "raw" / "gitlab_handbook" / "manifest.json"
     eval_path = REPO_ROOT / "eval" / "rag_qa.jsonl"
 
     t0 = time.perf_counter()
-    chunks = load_handbook_chunks(manifest_path, max_words=350, overlap_words=50)
+    chunks = load_handbook_chunks(manifest_path, max_words=max_words, overlap_words=overlap_words)
     retriever = HybridRetriever(chunks)
     index_ms = round((time.perf_counter() - t0) * 1000, 2)
 
@@ -31,7 +31,7 @@ def run_benchmark(top_k: int = 5) -> None:
         if line.strip()
     ]
 
-    print(f"Indexed {len(chunks)} chunks from 50 handbook files in {index_ms} ms\n")
+    print(f"=== max_words={max_words}, overlap={overlap_words} -> {len(chunks)} chunks ({index_ms} ms) ===")
 
     for mode in ("vector", "hybrid"):
         search_mode: SearchMode = mode  # type: ignore[assignment]
@@ -87,4 +87,6 @@ def run_benchmark(top_k: int = 5) -> None:
 
 
 if __name__ == "__main__":
-    run_benchmark()
+    run_benchmark(max_words=350, overlap_words=50)
+    print()
+    run_benchmark(max_words=750, overlap_words=100)

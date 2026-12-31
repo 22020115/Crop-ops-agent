@@ -220,7 +220,17 @@ class CorpOpsOrchestrator:
             tool_call = _try_parse_tool_call(llm_res.content)
             if tool_call is not None:
                 tool_name = str(tool_call["tool_name"])
-                tool_args = dict(tool_call.get("arguments") or {})
+                raw_args = tool_call.get("arguments")
+                if raw_args is None:
+                    tool_args: dict[str, Any] = {}
+                elif isinstance(raw_args, dict):
+                    tool_args = raw_args
+                else:
+                    state.history.append(
+                        f"Tool `{tool_name}` error: `arguments` phải là JSON object (dict)."
+                    )
+                    continue
+
                 call_sig = f"{tool_name}:{json.dumps(tool_args, sort_keys=True)}"
 
                 # Loop detection (D)
@@ -236,13 +246,14 @@ class CorpOpsOrchestrator:
                     )
                 state.seen_tool_calls.add(call_sig)
 
-                # Side-effect Check: Idempotency & HITL Approval (K -> L)
+                # Side-effect Check: Idempotency (SQLite) & HITL Approval fail-closed (K -> L)
                 idem_key = str(tool_call.get("idempotency_key") or call_sig)
                 if tool_name in SIDE_EFFECT_TOOLS:
-                    if idem_key in state.idempotency_results:
-                        tool_output = state.idempotency_results[idem_key]
+                    cached_idem = self.mcp.get_idempotent_result(actor_id=user_id, idem_key=idem_key)
+                    if cached_idem is not None:
+                        tool_output = cached_idem
                     else:
-                        if self.approval_handler is not None and not self.approval_handler(tool_name, tool_args, user_role):
+                        if self.approval_handler is None or not self.approval_handler(tool_name, tool_args, user_role):
                             return AgentRunResult(
                                 status="awaiting_approval",
                                 trace_id=get_current_trace_id(),
@@ -255,10 +266,22 @@ class CorpOpsOrchestrator:
                         res = self.mcp.call_tool(tool_name, tool_args, actor_id=user_id, actor_role=user_role)
                         tool_output = res.model_dump()
                         if res.ok:
-                            state.idempotency_results[idem_key] = tool_output
+                            self.mcp.save_idempotent_result(actor_id=user_id, idem_key=idem_key, result=tool_output)
                 else:
                     res = self.mcp.call_tool(tool_name, tool_args, actor_id=user_id, actor_role=user_role)
                     tool_output = res.model_dump()
+                    # Lọc Indirect Injection & cập nhật danh sách doc_id được phép trích dẫn
+                    if tool_name == "search_handbook" and tool_output.get("ok") and isinstance(tool_output.get("data"), list):
+                        safe_items = []
+                        for item in tool_output["data"]:
+                            snippet = str(item.get("snippet", ""))
+                            if not self.injection_detector.scan(snippet, source="rag_doc").is_malicious:
+                                safe_items.append(item)
+                                doc_id = item.get("doc_id")
+                                if doc_id:
+                                    state.retrieved_doc_ids.add(str(doc_id))
+                                    rag_context = f"{rag_context}\n---\n[{doc_id}] {snippet}".strip("-\n ")
+                        tool_output["data"] = safe_items
 
                 # Checkpoint & History update (N)
                 state.history.append(f"Tool `{tool_name}` result: {json.dumps(tool_output, ensure_ascii=False)}")
@@ -269,9 +292,11 @@ class CorpOpsOrchestrator:
             retries_left = self.config.max_repair_attempts - state.repair_attempts
             out_check = self.output_guardrail.check(
                 llm_res.content,
-                allowed_doc_ids=state.retrieved_doc_ids if state.retrieved_doc_ids else None,
+                allowed_doc_ids=state.retrieved_doc_ids,
                 require_grounding=self.config.require_grounding and bool(state.retrieved_doc_ids),
                 retries_remaining=retries_left,
+                system_prompt=tpl.static_instructions,
+                source_context=rag_context,
             )
 
             if out_check.action == "pass" and out_check.parsed_output is not None:

@@ -9,6 +9,7 @@ Công dụng:
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
@@ -103,6 +104,13 @@ def init_ops_db(db_path: Path) -> None:
                 decision TEXT NOT NULL,
                 timestamp TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
+            CREATE TABLE IF NOT EXISTS idempotency_keys (
+                actor_id TEXT NOT NULL,
+                idem_key TEXT NOT NULL,
+                result_json TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (actor_id, idem_key)
+            );
             """
         )
         conn.commit()
@@ -144,6 +152,28 @@ class MCPServer:
             return [tool.definition for tool in self._tools.values()]
         allowed = self.rbac_policy.allowed_tools(actor_role)
         return [tool.definition for name, tool in self._tools.items() if name in allowed]
+
+    def get_idempotent_result(self, *, actor_id: str, idem_key: str) -> dict[str, Any] | None:
+        conn = sqlite3.connect(self.db_path)
+        try:
+            row = conn.execute(
+                "SELECT result_json FROM idempotency_keys WHERE actor_id = ? AND idem_key = ?",
+                (actor_id, idem_key),
+            ).fetchone()
+            return json.loads(row[0]) if row else None
+        finally:
+            conn.close()
+
+    def save_idempotent_result(self, *, actor_id: str, idem_key: str, result: dict[str, Any]) -> None:
+        conn = sqlite3.connect(self.db_path)
+        try:
+            conn.execute(
+                "INSERT OR IGNORE INTO idempotency_keys (actor_id, idem_key, result_json) VALUES (?, ?, ?)",
+                (actor_id, idem_key, json.dumps(result, ensure_ascii=False)),
+            )
+            conn.commit()
+        finally:
+            conn.close()
 
     def _write_audit(self, *, actor_id: str, actor_role: str, tool_name: str, decision: str) -> None:
         trace_id = get_current_trace_id() or "no-trace"

@@ -16,7 +16,7 @@ from typing import Protocol
 
 from openai import AsyncOpenAI
 
-_TOKEN_RE = re.compile(r"[a-z0-9_]+", re.IGNORECASE)
+_TOKEN_RE = re.compile(r"\w+", re.UNICODE)
 
 
 def tokenize(text: str) -> list[str]:
