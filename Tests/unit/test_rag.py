@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from src.rag.chunker import DocumentChunk, chunk_markdown
@@ -81,3 +83,27 @@ def test_rbac_prefiltering_blocks_unauthorized_documents() -> None:
 
     hr_results = retriever.retrieve("Corporate Credit Card Limits 50,000 USD", user_role="hr", mode="hybrid")
     assert hr_results[0].chunk.doc_id == "finance__expenses.md"
+
+
+@pytest.mark.unit
+def test_load_handbook_chunks_raises_when_file_missing(tmp_path: Path) -> None:
+    import json
+    from src.rag.chunker import load_handbook_chunks
+
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps([{"local_path": "data/missing.md", "suggested_acl_roles": ["employee"]}]),
+        encoding="utf-8",
+    )
+    with pytest.raises(FileNotFoundError):
+        load_handbook_chunks(manifest, base_dir=tmp_path)
+
+
+@pytest.mark.unit
+def test_vietnamese_tokenization_preserves_diacritics() -> None:
+    from src.rag.embeddings import tokenize
+
+    tokens = tokenize("Chính sách nghỉ phép năm 2026")
+    assert "chính" in tokens
+    assert "sách" in tokens
+    assert "phép" in tokens

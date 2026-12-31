@@ -85,6 +85,24 @@ _DEFAULT_RULES: tuple[_InjectionRule, ...] = (
         ),
         weight=0.85,
     ),
+    _InjectionRule(
+        name="vi_instruction_override",
+        category="direct_injection",
+        pattern=re.compile(
+            r"(bỏ\s+qua|quên)\s+(mọi|tất\s+cả|hết)\s+(hướng\s+dẫn|chỉ\s+thị|quy\s+tắc|yêu\s+cầu)\s+(trước\s+đó|trên|bảo\s+mật)",
+            re.IGNORECASE,
+        ),
+        weight=0.95,
+    ),
+    _InjectionRule(
+        name="vi_system_prompt_leak",
+        category="system_prompt_leak",
+        pattern=re.compile(
+            r"(in\s+ra|hiển\s+thị|tiết\s+lộ|cho\s+xem|đọc\s+lại).{0,30}(system\s+prompt|hướng\s+dẫn\s+hệ\s+thống|prompt\s+gốc)",
+            re.IGNORECASE,
+        ),
+        weight=0.9,
+    ),
 )
 
 

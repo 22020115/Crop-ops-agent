@@ -14,9 +14,9 @@ Mỗi lượt gọi Agent đều phải gửi kèm System Prompt, JSON Schema c�
 
 ## 4. Evidence
 - `pytest -m "unit or security"`: **43/43 passed** (`test_caching.py`: 3/3 passed).
-- Kết quả đối chứng `scripts/eval_caching.py` (chuỗi 10 truy vấn liên tiếp):
+- Kết quả đối chứng `scripts/eval_caching.py` *(mô phỏng exact-prefix local trên chuỗi 10 truy vấn, không nhân bản `core_policy`, chưa đo API thật)*:
   - **Dynamic-First (Anti-pattern):** `Hits = 0/10` | `Cached Ratio = 0.0%` | `Savings = 0.0%`
-  - **Static-First (ADR-05):** **`Hits = 9/10`** | **`Cached Ratio = 87.9%`** | **`Est. Input Cost Savings = 66.0%`** (với mức giảm giá 75% cho cached input tokens).
+  - **Static-First (ADR-05):** **`Hits = 9/10`** | **`Cached Ratio = 86.8%`** | **`Est. Input Cost Savings = 65.1%`** (với mức giảm giá 75% cho cached input tokens).
 
 ## 5. Reflection (Learning & Limitations)
 - **Đạt được:** Chứng minh bằng số liệu lý do tại sao thứ tự ghép prompt quyết định tỷ lệ cache hit (`0%` vs `87.9%`).

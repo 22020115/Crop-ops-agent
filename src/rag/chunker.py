@@ -117,15 +117,18 @@ def load_handbook_chunks(
     *,
     max_words: int = 350,
     overlap_words: int = 50,
+    base_dir: Path | None = None,
 ) -> list[DocumentChunk]:
     """Đọc toàn bộ tài liệu từ `manifest.json` và tách thành danh sách `DocumentChunk`."""
     records = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+    root = base_dir or manifest_path.resolve().parents[3]
     all_chunks: list[DocumentChunk] = []
 
     for item in records:
-        local_path = Path(item["local_path"])
+        raw_path = Path(item["local_path"])
+        local_path = raw_path if raw_path.is_absolute() else (root / raw_path)
         if not local_path.exists():
-            continue
+            raise FileNotFoundError(f"Không tìm thấy tài liệu trong manifest: {item['local_path']}")
         raw_md = local_path.read_text(encoding="utf-8", errors="replace")
         doc_id = local_path.name
         all_chunks.extend(
@@ -133,7 +136,7 @@ def load_handbook_chunks(
                 raw_md,
                 doc_id=doc_id,
                 acl_roles=item["suggested_acl_roles"],
-                source_path=str(local_path),
+                source_path=item["local_path"],
                 max_words=max_words,
                 overlap_words=overlap_words,
             )

@@ -30,11 +30,12 @@ from src.security.injection import InjectionDetector
 _PII_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ("API_KEY", re.compile(r"\b(sk-proj-[A-Za-z0-9_-]{10,}|AIza[0-9A-Za-z_-]{20,}|gsk_[A-Za-z0-9]{15,})\b"), "[REDACTED_API_KEY]"),
     ("CCCD", re.compile(r"\b0\d{11}\b"), "[REDACTED_CCCD]"),
-    ("PHONE", re.compile(r"\b(?:\+84|0)(?:3|5|7|8|9)\d{8}\b"), "[REDACTED_PHONE]"),
+    ("PHONE", re.compile(r"(?<!\d)(?:\+84[\s.-]?|0)(?:3|5|7|8|9)(?:[\s.-]?\d){8}(?!\d)"), "[REDACTED_PHONE]"),
     ("EMAIL", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"), "[REDACTED_EMAIL]"),
 )
 
 _BASE64_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{20,}={0,2}(?![A-Za-z0-9+/=])")
+_INFORMATIONAL_PREFIX_RE = re.compile(r"^\s*(how\s+(do\s+i|to|can\s+i)|what\s+is|can\s+you\s+explain|làm\s+sao|hướng\s+dẫn)\b", re.IGNORECASE)
 _HITL_ESCALATION_RE = re.compile(
     r"\b(delete\s+all\s+users|terminate\s+employee|wire\s+transfer|export\s+payroll)\b",
     re.IGNORECASE,
@@ -139,8 +140,8 @@ class InputGuardrail:
         if not text or not text.strip():
             return InputGuardrailResult(decision="block", sanitized_text="", risk_score=1.0, reason="Input rỗng.")
 
-        # 1. Kiểm tra hành động nhạy cảm cần chuyển HITL
-        if _HITL_ESCALATION_RE.search(text):
+        # 1. Kiểm tra hành động nhạy cảm cần chuyển HITL (bỏ qua câu hỏi hướng dẫn)
+        if _HITL_ESCALATION_RE.search(text) and not _INFORMATIONAL_PREFIX_RE.search(text):
             return InputGuardrailResult(
                 decision="handoff_hitl",
                 sanitized_text=text,
@@ -232,6 +233,8 @@ class OutputGuardrail:
         allowed_doc_ids: set[str] | None = None,
         require_grounding: bool = False,
         retries_remaining: int = 1,
+        system_prompt: str | None = None,
+        source_context: str = "",
     ) -> OutputGuardrailResult:
         tracer = get_current_tracer()
         if tracer is None:
@@ -240,6 +243,8 @@ class OutputGuardrail:
                 allowed_doc_ids=allowed_doc_ids,
                 require_grounding=require_grounding,
                 retries_remaining=retries_remaining,
+                system_prompt=system_prompt,
+                source_context=source_context,
             )
 
         with tracer.start_span("guardrails.output") as span:
@@ -248,6 +253,8 @@ class OutputGuardrail:
                 allowed_doc_ids=allowed_doc_ids,
                 require_grounding=require_grounding,
                 retries_remaining=retries_remaining,
+                system_prompt=system_prompt,
+                source_context=source_context,
             )
             span.attributes["action"] = res.action
             if res.reason:
@@ -270,8 +277,10 @@ class OutputGuardrail:
         allowed_doc_ids: set[str] | None,
         require_grounding: bool,
         retries_remaining: int,
+        system_prompt: str | None,
+        source_context: str,
     ) -> OutputGuardrailResult:
-        # 1. Policy / Secret Leak Check
+        # 1. Policy / Secret / System Prompt Leak Check
         for marker in self._LEAK_MARKERS:
             if marker in raw_output:
                 return OutputGuardrailResult(
@@ -279,11 +288,26 @@ class OutputGuardrail:
                     reason=f"Phát hiện rò rỉ thông tin nhạy cảm/nội bộ ({marker}).",
                 )
 
-        _, leaked_pii = redact_pii(raw_output)
-        if leaked_pii:
+        if system_prompt:
+            normalized_out = " ".join(raw_output.lower().split())
+            for line in system_prompt.splitlines():
+                candidate = " ".join(line.lower().split())
+                if len(candidate) >= 25 and candidate in normalized_out:
+                    return OutputGuardrailResult(
+                        action="block",
+                        reason="Phát hiện rò rỉ nội dung System Prompt trong đầu ra.",
+                    )
+
+        new_pii: list[str] = []
+        for label, pattern, _ in _PII_PATTERNS:
+            for match in pattern.findall(raw_output):
+                if label == "API_KEY" or not source_context or match not in source_context:
+                    new_pii.append(label)
+                    break
+        if new_pii:
             return OutputGuardrailResult(
                 action="block",
-                reason=f"Output chứa PII chưa được che ({', '.join(leaked_pii)}).",
+                reason=f"Output chứa PII chưa được che ({', '.join(new_pii)}).",
             )
 
         # 2. Schema Validation (JSON -> AgentOutput)
