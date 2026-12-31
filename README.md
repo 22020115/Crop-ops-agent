@@ -95,6 +95,10 @@ pytest -m security
 
 # 3. Evaluation & Caching benchmark (cần API key thật)
 pytest -m integration
+
+# 4. Chạy giao diện Demo & Red-Team Console (không cần cài thêm thư viện)
+python -m scripts.demo_ui
+# Mở http://127.0.0.1:8000
 ```
 
 ---
