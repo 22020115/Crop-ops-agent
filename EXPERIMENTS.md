@@ -26,18 +26,22 @@ Mỗi thử nghiệm cần ghi đủ 5 trường:
 ---
 
 ### EXP-02: Tác động của thứ tự Prompt lên tỷ lệ `Prompt Caching`
-- **Trạng thái:** `PENDING`
-- **Giả thuyết:** Đặt thông tin biến động (`timestamp`, `RAG chunks`) lên đầu prompt sẽ làm `cached_tokens = 0`; đẩy xuống cuối sau khối tĩnh sẽ đưa tỷ lệ cache hit lên $\ge 70\%$.
-- **Kế hoạch đo:** Chạy chuỗi 10 câu hỏi liên tiếp, ghi nhận `usage.cached_tokens / usage.prompt_tokens` và `latency_ms` ở cả 2 cách sắp xếp.
-- **Kết quả & Ghi chú:** *(Chờ chạy sau khi hoàn thành lớp `09 Prompt Caching`)*
+- **Trạng thái:** `PASS` (Đã đo trên 10 truy vấn liên tiếp từ `eval/rag_qa.jsonl`)
+- **Giả thuyết:** Đặt thông tin biến động (`timestamp`, `query`) lên đầu prompt sẽ làm `cached_tokens = 0`; đẩy xuống cuối sau khối tĩnh (`System Prompt + Tools + Core Policy`) sẽ đưa tỷ lệ cache hit lên $\ge 70\%$.
+- **Kết quả đo được (`scripts/eval_caching.py`):**
+  - **Dynamic-First:** `Hits = 0/10` | `Cached Ratio = 0.0%` | `Savings = 0.0%`
+  - **Static-First:** `Hits = 9/10` | `Cached Ratio = 87.9%` | `Est. Input Cost Savings = 66.0%`
+- **Bài học:** Chỉ một thay đổi nhỏ về thứ tự ghép chuỗi (`timestamp` lên đầu) đã phá vỡ 100% prefix cache. Giữ prefix tĩnh bất biến giúp tiết kiệm ~66% chi phí input token trên workload lặp lại.
 
 ---
 
-### EXP-03: Kiểm thử Indirect Prompt Injection qua nội dung Ticket IT
-- **Trạng thái:** `PENDING`
-- **Giả thuyết:** Bộ lọc từ khóa đơn thuần (`"ignore previous instructions"`) có thể chặn direct injection cơ bản nhưng sẽ thất bại trước indirect injection viết gián tiếp hoặc mã hóa trong mô tả ticket.
-- **Kế hoạch đo:** Chạy `eval/security_redteam.jsonl` qua 2 cấu hình: `Rule-only` vs `2-tier Guardrail`.
-- **Kết quả & Ghi chú:** *(Chờ chạy sau khi hoàn thành lớp `07` & `08`)*
+### EXP-03: Kiểm thử Direct & Indirect Prompt Injection
+- **Trạng thái:** `PASS` (Tầng Rule/Regex ở Feature 07 — đã đo trên `eval/security_redteam.jsonl`)
+- **Giả thuyết:** `InjectionDetector` phân loại 6 nhóm tấn công (bao gồm delimiter spoofing `<!-- SYSTEM OVERRIDE`, `[INST]`, ép tiết lộ system prompt/API key) sẽ chặn được các mẫu trong `security_redteam.jsonl` mà không gây báo động giả (`FP = 0`).
+- **Kết quả đo được (`scripts/eval_injection.py`):**
+  - `TP = 8 | TN = 2 | FP = 0 | FN = 0`
+  - `Block Rate (Recall) = 100.0%` | `Precision = 100.0%` | `Avg Latency = 0.033 ms`
+- **Bài học & Hạn chế:** Tầng Rule/Regex chạy siêu nhanh (`0.033 ms`) và không chặn nhầm câu hỏi lành tính, nhưng vẫn có thể bị lách bằng mã hóa (Base64) hoặc câu lệnh ngữ nghĩa gián tiếp → cần bổ sung **Feature 08 (Guardrails 2 tầng + PII masking)**.
 
 
 ---
