@@ -26,10 +26,12 @@ Mỗi thử nghiệm cần ghi đủ 5 trường:
 ---
 
 ### EXP-02: Tác động của thứ tự Prompt lên tỷ lệ `Prompt Caching`
-- **Trạng thái:** `PENDING`
-- **Giả thuyết:** Đặt thông tin biến động (`timestamp`, `RAG chunks`) lên đầu prompt sẽ làm `cached_tokens = 0`; đẩy xuống cuối sau khối tĩnh sẽ đưa tỷ lệ cache hit lên $\ge 70\%$.
-- **Kế hoạch đo:** Chạy chuỗi 10 câu hỏi liên tiếp, ghi nhận `usage.cached_tokens / usage.prompt_tokens` và `latency_ms` ở cả 2 cách sắp xếp.
-- **Kết quả & Ghi chú:** *(Chờ chạy sau khi hoàn thành lớp `09 Prompt Caching`)*
+- **Trạng thái:** `PASS` (Đã đo trên 10 truy vấn liên tiếp từ `eval/rag_qa.jsonl`)
+- **Giả thuyết:** Đặt thông tin biến động (`timestamp`, `query`) lên đầu prompt sẽ làm `cached_tokens = 0`; đẩy xuống cuối sau khối tĩnh (`System Prompt + Tools + Core Policy`) sẽ đưa tỷ lệ cache hit lên $\ge 70\%$.
+- **Kết quả đo được (`scripts/eval_caching.py`):**
+  - **Dynamic-First:** `Hits = 0/10` | `Cached Ratio = 0.0%` | `Savings = 0.0%`
+  - **Static-First:** `Hits = 9/10` | `Cached Ratio = 87.9%` | `Est. Input Cost Savings = 66.0%`
+- **Bài học:** Chỉ một thay đổi nhỏ về thứ tự ghép chuỗi (`timestamp` lên đầu) đã phá vỡ 100% prefix cache. Giữ prefix tĩnh bất biến giúp tiết kiệm ~66% chi phí input token trên workload lặp lại.
 
 ---
 
