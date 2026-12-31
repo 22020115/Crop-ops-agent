@@ -20,3 +20,10 @@ Cần một tầng giao tiếp LLM thống nhất để phần code nghiệp v�
 ## 5. Reflection (Learning & Limitations)
 - **Đạt được:** Hiểu rõ cơ chế retry có chọn lọc, đo `latency_ms` và tách biệt data contract khỏi raw SDK.
 - **Hạn chế:** Hiện tại mới hỗ trợ `generate()` dạng non-streaming; chưa hỗ trợ streaming SSE token-by-token.
+
+## 6. Bug Fixes & Upgrade Roadmap
+- **Đã hoàn thiện:** Gắn hook span `"llm.generate"` từ Lớp 03 và sẵn script đo thật `scripts/eval_live_suite.py`.
+- **Hướng nâng cấp:**
+  - Hỗ trợ streaming SSE token-by-token để giảm TTFT cho UI.
+  - Thêm fallback model tự động (ví dụ: Gemini timeout → chuyển Groq).
+  - Chạy `scripts/eval_live_suite.py` để lưu bảng so sánh latency & token thật giữa các provider.

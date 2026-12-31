@@ -21,3 +21,9 @@ Nếu Agent có quyền gọi mọi MCP tool và truy xuất mọi tài liệu R
 ## 5. Reflection (Learning & Limitations)
 - **Đạt được:** Chứng minh nguyên tắc *defense-in-depth* — quyền được khóa ở tầng dữ liệu (Vector DB) và tầng tool (MCP), không phụ thuộc vào lời dặn trong System Prompt.
 - **Hạn chế:** Danh sách quyền hiện lưu tĩnh trong Python dict (`DEFAULT_TOOL_PERMISSIONS`), chưa đọc động từ bảng DB/IdP ngoài; `actor_role` đang được truyền vào như claim đã xác thực từ tầng API/JWT.
+
+## 6. Bug Fixes & Upgrade Roadmap
+- **Đã hoàn thiện:** Bổ sung `scripts/eval_rbac_matrix.py` xuất bảng ma trận `3 roles × 5 tools` + Document ACL (`0%` vượt quyền trên bộ test).
+- **Hướng nâng cấp:**
+  - Xác thực `actor_id` / `actor_role` từ **JWT token** thật thay vì truyền tham số trực tiếp.
+  - Lưu ma trận quyền động trong DB hoặc tích hợp IdP (OAuth2 / OIDC) cho doanh nghiệp lớn.

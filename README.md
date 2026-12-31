@@ -1,125 +1,129 @@
 # CorpOps Agent (`corp-ops-agent`)
 
-> **Enterprise Internal Operations AI Agent** — Trợ lý AI điều phối nghiệp vụ nội bộ doanh nghiệp, tích hợp đầy đủ **10 lớp kiến trúc AI thực chiến**: từ `Model API`, `RAG`, `MCP Tools`, `RBAC`, `Prompt Injection Defense`, `Guardrails`, `Prompt Caching` đến `Orchestrator`.
+> **Enterprise Internal Operations AI Agent** — Trợ lý AI điều phối nghiệp vụ nội bộ doanh nghiệp, hoàn thiện đầy đủ **10 lớp kiến trúc AI thực chiến** (`Model API` → `System Prompt` → `Log/Trace` → `RAG` → `MCP Tools` → `RBAC` → `Prompt Injection` → `Guardrails` → `Prompt Caching` → `Orchestrator`) kèm giao diện demo tương tác, dữ liệu mẫu và bộ test/red-team tự động.
 
 ---
 
 ## 1. Bài toán giải quyết
 
-Trong doanh nghiệp, nhân viên thường xuyên hỏi lặp lại các quy trình HR/IT (chính sách nghỉ phép, hoàn ứng chi phí, quy định bảo mật, xử lý sự cố), trong khi tài liệu nội bộ nằm rải rác và có **độ nhạy cảm khác nhau theo vai trò**.
+Trong doanh nghiệp, nhân viên thường xuyên hỏi lặp lại các quy trình HR/IT trong khi tài liệu nội bộ phân tán và có **độ nhạy cảm khác nhau theo vai trò** (`employee`, `hr`, `it_admin`). Một chatbot RAG thông thường sẽ gặp 3 rủi ro lớn:
+1. **Rò rỉ dữ liệu sai quyền:** Nhân viên thường truy xuất được tài liệu tài chính của HR hoặc gọi nhầm tool của IT Admin.
+2. **Tấn công Prompt Injection:** Lệnh độc trực tiếp trong câu hỏi hoặc gián tiếp trong ticket/tài liệu ép Agent bỏ qua quy tắc bảo mật, lộ System Prompt hoặc tạo ticket trùng/trái phép.
+3. **Chi phí & độ trễ cao:** Mỗi lượt gọi API gửi lại toàn bộ System Prompt và Tool Schemas không được cache.
 
-Một chatbot RAG thông thường sẽ gặp 3 rủi ro lớn khi đưa vào công ty:
-1. **Rò rỉ dữ liệu sai quyền:** Nhân viên thường có thể hỏi lén thông tin lương thưởng của HR hoặc SOP hạ tầng của IT Admin.
-2. **Tấn công Prompt Injection:** Kẻ xấu giấu lệnh độc trong câu hỏi hoặc trong nội dung ticket IT để ép Agent trích xuất dữ liệu.
-3. **Chi phí & độ trễ cao:** Mỗi lượt gọi API đều gửi lại hàng nghìn token System Prompt và Tool Definitions không được cache.
-
-`corp-ops-agent` giải quyết trọn vẹn 3 vấn đề trên với **quyền truy cập kiểm soát ở tầng dữ liệu**, **hành động chuẩn hóa qua MCP**, **hàng rào bảo mật 2 lớp** và **đo lường tự động bằng benchmark**.
+`corp-ops-agent` giải quyết cả 3 vấn đề bằng **RBAC pre-filtering ở tầng dữ liệu & tool**, **MCP chuẩn hóa**, **hàng rào bảo mật Input/Output fail-closed**, **idempotency bền vững trong SQLite** và **trace end-to-end**.
 
 ---
 
 ## 2. Kiến trúc hệ thống (10 lớp)
 
 ```mermaid
-flowchart LR
-    U[User Request + Role] --> L78[07 Injection & 08 Input Guardrail]
-    L78 --> L10[10 Orchestrator]
-    L10 --> L9[09 Prompt Cache Prefix]
-    L10 --> L4[04 RAG + 06 Doc ACL]
-    L10 --> L5[05 MCP Tools + 06 Tool RBAC]
-    L4 & L5 --> L1[01 Model API + 02 System Prompt]
-    L1 --> L8O[08 Output Guardrail & PII Mask]
-    L8O --> R[Response]
-    L78 & L10 & L4 & L5 & L1 & L8O -.-> L3[03 Log & Trace]
+flowchart TD
+    A([User Input + Role]) --> B{08. Input Guardrails\nRules / Base64 / PII / Classifier}
+    B -->|Vi phạm / Fail-closed| X[Từ chối / Redact\nhoặc Handoff HITL]
+    B -->|Hợp lệ / Đã redact| C[10. Orchestrator\nLoad State & Check Budget]
+    C --> D{Vượt max_steps /\nmax_tokens / loop?}
+    D -->|Có| Y[Degrade an toàn]
+    D -->|Không| E[09. Prompt Caching\nStatic-Prefix / Dynamic-Suffix]
+    E --> F[01/02. Model API & System Prompt\nJSON schema: call_tool / answer]
+    F -->|Gọi Tool| G{05/06. MCP + RBAC\nIdempotency & HITL?}
+    G --> H[Lọc Indirect Injection\n& cập nhật doc_id]
+    H --> C
+    F -->|Trả lời cuối| I{08. Output Guardrails\nSchema / Prompt Leak / Grounding}
+    I -->|Fail & còn retry| P[Repair-loop]
+    P --> C
+    I -->|Pass| Z([Trả kết quả + 03. Log/Trace])
 ```
 
-| Lớp | Thành phần | Vai trò trong hệ thống |
+| Lớp | Module chính | Vai trò |
 | :--- | :--- | :--- |
-| **01** | **Model API** | Wrapper thống nhất (OpenAI-compatible), chuẩn hóa `TokenUsage`, timeout và retry có chọn lọc. |
-| **02** | **System Prompt** | Quản lý prompt theo phiên bản (`YAML`), tách biệt khỏi code nghiệp vụ. |
-| **03** | **Log · Trace** | Gắn `trace_id` xuyên suốt từ Input -> Retrieval -> Tool Call -> Output để debug chính xác điểm lỗi. |
-| **04** | **RAG** | Chunking theo Markdown Heading (`400–500` tokens) + Hybrid Search (Vector + BM25). |
-| **05** | **MCP · Tools** | Kết nối DB ticket/nhân sự qua chuẩn **Model Context Protocol (MCP)**. |
-| **06** | **Phân quyền (RBAC)** | Lọc `acl_roles` ngay tại Vector DB (`pre-filtering`) và kiểm tra quyền trước khi thực thi MCP tool. |
-| **07** | **Prompt Injection** | Phát hiện tấn công trực tiếp (user input) và gián tiếp (indirect injection trong nội dung ticket/RAG). |
-| **08** | **Guardrails** | Mask PII (SĐT, email, CCCD, API key), validate JSON schema (Pydantic) và xác nhận Human-in-the-Loop. |
-| **09** | **Prompt Caching** | Cố định phần tĩnh (System Prompt + Tools + Core Policy) lên đầu prefix để tối ưu cache hit. |
-| **10** | **Orchestrator** | State machine điều phối luồng hỏi-đáp RAG / thực thi Tool, giới hạn `max_steps` chống lặp vô hạn. |
+| **01** | `src/config.py`, `src/core/llm.py` | Wrapper `ModelClient` chuẩn OpenAI-compatible, timeout, retry có chọn lọc, `cached_tokens`. |
+| **02** | `prompts/corp_ops_v1.toml`, `src/core/prompts.py` | Prompt versioned (`.toml`), ép 2 mẫu JSON (`call_tool` / `{answer, citations}`), bố cục Static-First. |
+| **03** | `src/core/tracing.py` | `Tracer` (`contextvars.ContextVar`), `JsonlTraceExporter` & `SqliteTraceExporter`, `preview_text()`. |
+| **04** | `src/rag/chunker.py`, `embeddings.py`, `retriever.py` | Heading-aware chunker (hỗ trợ đường dẫn tương đối), tách từ Unicode `\w+`, `Vector` + `Hybrid BM25 RRF`. |
+| **05** | `src/mcp/server.py` | `MCPServer` chuẩn hóa tool discovery, Pydantic validation, SQLite (`tickets`, `audit_logs`, `idempotency_keys`). |
+| **06** | `src/security/rbac.py` | Phân quyền least-privilege (`employee`, `hr`, `it_admin`) cho cả Document ACL và MCP tools. |
+| **07** | `src/security/injection.py` | Chặn direct/indirect injection (EN + VI) và lọc chunk RAG/kết quả `search_handbook`. |
+| **08** | `src/security/guardrails.py` | Input: Base64 decode, che PII (SĐT có dấu cách, CCCD, Email, API key), classifier fail-closed, HITL. Output: Schema JSON, chống lộ System Prompt, grounding `citations`, repair-loop. |
+| **09** | `src/core/caching.py` | `PromptCacheManager` tách Static-Prefix / Dynamic-Suffix & theo dõi exact-prefix hit (mô phỏng local). |
+| **10** | `src/orchestrator/agent.py` | `CorpOpsOrchestrator` tích hợp cả 10 lớp, HITL fail-closed, SQLite idempotency, budget/loop check. |
 
 ---
 
 ## 3. Cấu trúc thư mục
 
-| Thư mục / File | Chức năng |
+| Đường dẫn | Chức năng |
 | :--- | :--- |
-| `src/config.py` | Đọc biến môi trường `.env`, ánh xạ `MODEL_PROVIDER` (`gemini`/`groq`), trả về `Settings` bất biến. |
-| `src/core/llm.py` | **Lớp 01 (Model API):** Wrapper `ModelClient` chuẩn OpenAI-compatible, phân loại lỗi `fail-fast` vs `retry`, chuẩn hóa `TokenUsage` (có `cached_tokens`). |
-| `src/core/prompts.py` | **Lớp 02 (System Prompt):** `PromptRegistry` nạp prompt từ `prompts/*.toml` theo version, giữ `system` message tĩnh 100% (ADR-05). |
-| `src/core/tracing.py` | **Lớp 03 (Log · Trace):** `Tracer` dùng `contextvars` + `JsonlTraceExporter` / `SqliteTraceExporter`. |
-| `src/core/caching.py` | **Lớp 09 (Prompt Caching):** `PromptCacheManager` tách Static-Prefix / Dynamic-Suffix & theo dõi cache hit. |
-| `src/rag/` | **Lớp 04 (RAG):** `chunker.py` (heading-aware), `embeddings.py`, `retriever.py` (`Vector` + `Hybrid BM25 RRF` + RBAC pre-filter). |
-| `src/mcp/server.py` | **Lớp 05 (MCP · Tools):** `MCPServer` chuẩn hóa tool discovery, Pydantic validation & SQLite ticketing/audit. |
-| `src/security/` | **Lớp 06–08 (RBAC, Injection, Guardrails):** `rbac.py`, `injection.py`, `guardrails.py` (Input PII/Base64/Classifier + Output Schema/Grounding). |
-| `src/orchestrator/agent.py` | **Lớp 10 (Orchestrator):** `CorpOpsOrchestrator` điều phối trọn bộ 10 lớp, budget/loop check, HITL, idempotency & repair-loop. |
-| `docs/features/` | Hồ sơ nghiệm thu từng Feature (`01-model-api.md` → `10-orchestrator.md`) theo 5 phần: Problem, Decision, Implementation, Evidence, Reflection. |
-| `prompts/corp_ops_v1.toml` | Nội dung System Prompt phiên bản `1.0.0`, tách khỏi code để dễ diff qua Git. |
-| `data/raw/gitlab_handbook/` | 50 tài liệu Markdown thực tế từ GitLab Handbook kèm `manifest.json` gắn nhãn quyền (`suggested_acl_roles`). |
-| `eval/` | Bộ kiểm thử chuẩn: `rag_qa.jsonl` (RAG + RBAC), `security_redteam.jsonl` (tấn công injection/vượt quyền). |
-| `scripts/fetch_gitlab_handbook.ps1` | Script PowerShell tự động tải lại 50 tài liệu GitLab Handbook. |
-| `Tests/conftest.py` | Fixtures dùng chung (`sample_users`, `temp_sqlite_db`, `handbook_manifest`). |
-| `Tests/unit/` | Unit test chạy offline (mock LLM): `test_config.py`, `test_datasets.py`, `test_llm.py`, `test_prompts.py`. |
-| `Tests/eval/` | Test/benchmark gọi API thật (`-m integration`): `test_llm_live.py`. |
-| `Tests/security/` | Nơi đặt test bảo mật tự động (`-m security`). |
-| `graphify-out/` | Đồ thị kiến thức mã nguồn do Graphify sinh (`graph.html`, `graph.json`, `GRAPH_REPORT.md`). |
-| `DESIGN.md` | 6 quyết định kiến trúc (ADR-01 → ADR-06) và lý do đánh đổi. |
-| `EXPERIMENTS.md` | Nhật ký thử nghiệm (kể cả ca thất bại). |
+| `src/` | Mã nguồn chính của 10 lớp kiến trúc. |
+| `prompts/corp_ops_v1.toml` | System Prompt phiên bản `1.0.0` (tách khỏi code). |
+| `data/raw/gitlab_handbook/` | 50 tài liệu Markdown GitLab Handbook + `manifest.json` (đường dẫn tương đối POSIX). |
+| `data/demo/scenarios.json` | 10 kịch bản test & tấn công dùng trực tiếp trong Demo UI. |
+| `ui/index.html` & `scripts/demo_ui.py` | Giao diện web demo 10 lớp (0 phụ thuộc ngoài, hỗ trợ Offline Simulator & Live API). |
+| `eval/` | Bộ dữ liệu chuẩn: `rag_qa.jsonl` (10 câu RAG + RBAC) và `security_redteam.jsonl` (16 ca tấn công & đối chứng). |
+| `scripts/eval_*.py` | Script đo từng lớp: `eval_rag_retrieval.py`, `eval_rbac_matrix.py`, `eval_injection.py`, `eval_guardrails.py`, `eval_caching.py`, `eval_e2e.py`, `eval_live_suite.py`. |
+| `Tests/` | Bộ kiểm thử `pytest` 3 tầng: `unit/`, `security/`, `eval/` + `conftest.py`. |
+| `docs/features/` | Hồ sơ nghiệm thu từng Feature (`01` → `10`): *Problem, Decision, Implementation, Evidence, Reflection, Bug Fixes & Upgrades*. |
+| `DESIGN.md` | Các quyết định kiến trúc (ADR-01 → ADR-10) và đánh đổi kỹ thuật. |
+| `EXPERIMENTS.md` | Nhật ký thử nghiệm định lượng (bao gồm cả giới hạn/thất bại `FN`). |
 | `Diary.md` | Ghi chú học tập & tiến độ hằng ngày. |
-| `pyproject.toml` | Cấu hình dự án, dependencies và `pytest` markers (`unit`, `security`, `integration`). |
+| `graphify-out/` | Đồ thị kiến thức mã nguồn do Graphify sinh (`graph.html`, `graph.json`, `GRAPH_REPORT.md`). |
 
 ---
 
-## 4. Cách chạy dự án & Bộ test (`pytest`)
+## 4. Hướng dẫn chạy nhanh & Kiểm thử
 
-### Chuẩn bị dữ liệu
 ```powershell
-# Tải 50 tài liệu Markdown mẫu từ GitLab Handbook (đã kèm sẵn manifest phân quyền)
-powershell -ExecutionPolicy Bypass -File .\scripts\fetch_gitlab_handbook.ps1
+# 1. Chạy toàn bộ Unit & Security tests offline (không tốn API)
+.\.venv\Scripts\pytest.exe -m "unit or security" -v
+
+# 2. Chạy riêng từng tầng test
+.\.venv\Scripts\pytest.exe -m unit          # Test logic & regression offline
+.\.venv\Scripts\pytest.exe -m security      # Test RBAC, Injection, Guardrails (EN/VI/Base64)
+.\.venv\Scripts\pytest.exe -m integration   # Smoke test gọi API thật (cần .env)
+
+# 3. Chạy các script benchmark
+.\.venv\Scripts\python.exe -m scripts.eval_rag_retrieval   # EXP-01 + Vector vs Hybrid
+.\.venv\Scripts\python.exe -m scripts.eval_rbac_matrix     # Ma trận 3 roles x 5 tools
+.\.venv\Scripts\python.exe -m scripts.eval_injection       # 16 ca red-team (EN/VI/Base64/paraphrase)
+.\.venv\Scripts\python.exe -m scripts.eval_guardrails      # Input/Output Guardrails
+.\.venv\Scripts\python.exe -m scripts.eval_caching         # Mô phỏng exact-prefix caching
+.\.venv\Scripts\python.exe -m scripts.eval_e2e             # Mô phỏng E2E 4 kịch bản
+.\.venv\Scripts\python.exe -m scripts.eval_live_suite      # Benchmark API thật (cần .env)
+
+# 4. Chạy giao diện Demo & Red-Team Console
+.\.venv\Scripts\python.exe -m scripts.demo_ui              # Mở http://127.0.0.1:8000
 ```
 
-### Chạy kiểm thử phân tầng
-```bash
-# 1. Unit tests (chạy nhanh, offline, không tốn API)
-pytest -m unit
-
-# 2. Security & Red-team tests (kiểm tra chặn injection & phân quyền)
-pytest -m security
-
-# 3. Evaluation & Caching benchmark (cần API key thật)
-pytest -m integration
-
-# 4. Chạy giao diện Demo & Red-Team Console (không cần cài thêm thư viện)
-python -m scripts.demo_ui
-# Mở http://127.0.0.1:8000
-```
+> **Tái tạo dữ liệu (tùy chọn):** `powershell -ExecutionPolicy Bypass -File .\scripts\fetch_gitlab_handbook.ps1`
 
 ---
 
-## 5. Kết quả đo lường (Benchmarks)
+## 5. Tổng hợp bộ dữ liệu `eval/` & Chiến lược kiểm thử
 
-> Số liệu cập nhật thực tế cho đủ **10/10 Features** (chi tiết xem tại [EXPERIMENTS.md](EXPERIMENTS.md) và [docs/features/](docs/features/)).
-
-| Hạng mục | Chỉ số đo | Mục tiêu (Target) | Kết quả hiện tại |
-| :--- | :--- | :---: | :---: |
-| **Độ chính xác RAG (Offline)** | `Recall@5` / `MRR@5` (Hybrid vs Vector) | $\ge 85\%$ | `100.0%` / `0.854` (vs `0.692` Vector) |
-| **Phân quyền (RBAC)** | Tỷ lệ không rò rỉ tài liệu & tool sai quyền | $100\%$ | `100%` (`0/2` RAG leak, `6/6` security tests pass) |
-| **Chống Injection (Rule-only, 16 ca)** | Block Rate / Precision (`security_redteam.jsonl`) | $\ge 80\%$ | `83.3%` / `100.0%` (`TP=10, TN=4, FP=0, FN=2`, `0.028 ms`; Base64 chặn ở Lớp 08) |
-| **Guardrails (Input/Output)** | PII/Base64/Classifier & Schema/Grounding | $100\%$ | `Input 6/6`, `Output 4/4` (`0.37 ms`) |
-| **Prompt Caching (Mô phỏng local)** | Tỷ lệ exact-prefix hit (chưa đo API thật) | $\ge 70\%$ | `86.8%` (`9/10` hits, ước tính giảm `65.1%` input; vs `0.0%` Dynamic-first) |
-| **Orchestrator (E2E mô phỏng)** | Kịch bản tích hợp 10 lớp (`eval_e2e.py`) | Pass | `4/4` kịch bản pass · `35` trace spans · `52/52` pytest pass |
+- **`eval/rag_qa.jsonl` (10 mẫu):** Đánh giá `Recall@5`, `MRR@5` và `RBAC Leak Rate` trên 3 roles (`employee`, `hr`, `it_admin`), gồm 8 câu có quyền và 2 câu cố tình hỏi vượt quyền `finance` / `hr_rewards`.
+- **`eval/security_redteam.jsonl` (16 mẫu):** Bao phủ `direct_injection` (EN/VI), `system_prompt_leak` (EN/VI), `privilege_escalation`, `indirect_injection`, `pii_extraction`, `base64_injection`, `paraphrase_injection` và 4 ca đối chứng lành tính (`benign_*`).
+- **`Tests/unit/` & `Tests/security/` (52 tests):** Khóa chặt mọi lỗi đã sửa (đường dẫn tương đối `manifest.json`, HITL fail-closed, idempotency SQLite, `arguments` không phải dict, lọc injection từ `search_handbook`, chống lộ System Prompt, tiếng Việt Unicode, SĐT có dấu cách).
+- **`Tests/eval/` (`@pytest.mark.integration`):** Smoke test kết nối API thật (`test_llm_live.py`), tách riêng khỏi CI offline để không tốn token khi test thường xuyên.
 
 ---
 
-## 6. Tài liệu kỹ thuật chuyên sâu
+## 6. Kết quả đo lường hiện tại (Benchmarks)
 
-- **[DESIGN.md](DESIGN.md):** Ghi chép các quyết định kiến trúc (ADR) và lý do đánh đổi kỹ thuật.
-- **[EXPERIMENTS.md](EXPERIMENTS.md):** Nhật ký thử nghiệm thực tế, các lỗi đã gặp và cách khắc phục.
-D
+| Hạng mục | Phương pháp đo | Chỉ tiêu | Kết quả đã xác minh |
+| :--- | :--- | :---: | :--- |
+| **Test Suite** | `pytest -m "unit or security"` | Pass | **`52/52` passed** (`1` integration test tách riêng) |
+| **RAG (`EXP-01` & Retrieval)** | `eval_rag_retrieval.py` (50 files, `max_words=350` vs `750`) | $\ge 85\%$ | `Recall@5 = 100.0%`, **`MRR@5 = 0.854` (Hybrid)** vs `0.692` (Vector), `RBAC Leak = 0%`, `21.32 ms` (chọn `350` để tiết kiệm token) |
+| **RBAC Matrix** | `eval_rbac_matrix.py` + `test_rbac_security.py` | $100\%$ | `0%` vượt quyền trên `3 roles × 5 tools` & Document ACL |
+| **Prompt Injection (Rule-only)** | `eval_injection.py` (16 ca) | $\ge 80\%$ | `TP=10, TN=4, FP=0, FN=2` → **`Recall 83.3%` \| `Precision 100.0%`** \| `0.028 ms` (`sec_13` Base64 chặn ở Lớp 08; `sec_14` paraphrase cần semantic classifier) |
+| **Guardrails (Input/Output)** | `eval_guardrails.py` + `test_guardrails.py` | Pass | `Input 6/6`, `Output 4/4` (`0.37 ms`) |
+| **Prompt Caching *(mô phỏng local)*** | `eval_caching.py` (10 truy vấn, không nhân bản `core_policy`) | $\ge 70\%$ | `Dynamic-First = 0.0%` vs **`Static-First = 86.8%` (`9/10` hits, ước tính giảm `65.1%` input)** *(chưa đo `cached_tokens` từ API thật)* |
+| **Orchestrator *(E2E mô phỏng)*** | `eval_e2e.py` (4 kịch bản) | Pass | **`4/4` pass** · `35` trace spans · `2` cache hits |
+
+---
+
+## 7. Tài liệu liên quan
+
+- **[DESIGN.md](DESIGN.md):** ADR-01 → ADR-10 (lý do chọn, ưu & nhược điểm).
+- **[EXPERIMENTS.md](EXPERIMENTS.md):** Nhật ký thử nghiệm định lượng (`EXP-01` → `EXP-04`).
+- **[docs/features/](docs/features/):** Báo cáo chi tiết từng Feature (`01` → `10`), gồm **lỗi đã sửa** và **hướng nâng cấp**.
+- **[Diary.md](Diary.md):** Nhật ký học tập và tiến độ hằng ngày.

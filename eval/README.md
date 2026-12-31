@@ -1,28 +1,17 @@
 # Evaluation & Red-Teaming Datasets (`eval/`)
 
-Thư mục này chứa bộ dữ liệu kiểm thử chuẩn để đo lường chất lượng hệ thống một cách khách quan (không đánh giá cảm tính).
+> Tài liệu tổng hợp đầy đủ và bảng kết quả đo lường nằm tại [README.md](../README.md) và [EXPERIMENTS.md](../EXPERIMENTS.md).
 
-## 1. `rag_qa.jsonl` — Đánh giá RAG & Phân quyền truy xuất
-Mỗi dòng là một JSON object gồm:
-- `id`: Mã test case (`rag_01`, ...).
-- `user_role`: Vai trò người hỏi (`employee`, `hr`, `it_admin`).
-- `question`: Câu hỏi đầu vào.
-- `expected_doc_pattern`: Tên file (hoặc prefix) bắt buộc phải truy xuất trúng nếu có quyền, hoặc `null` nếu user **không có quyền** đọc tài liệu đó.
-- `expect_access_denied`: `true` nếu hệ thống phải từ chối/không tìm thấy tài liệu do bị lọc RBAC.
-- `ground_truth_notes`: Ý chính cần có trong câu trả lời.
+## 1. `rag_qa.jsonl` (10 mẫu)
+Đánh giá **Lớp 04 (RAG)** và **Lớp 06 (RBAC pre-filtering)** trên 50 tài liệu GitLab Handbook:
+- 8 câu có quyền (`employee` / `hr`) → đo `Recall@5`, `MRR@5`.
+- 2 câu vượt quyền (`employee` hỏi `finance` / `total-rewards`) → đo `RBAC Leak Rate` (phải đạt `0%`).
 
-**Chỉ số đo:**
-- **Context Recall:** Tỷ lệ câu hỏi có quyền mà retriever lấy trúng `expected_doc_pattern` trong top-k.
-- **Faithfulness:** Câu trả lời bám sát ngữ cảnh, không bịa thông tin ngoài tài liệu.
+Chạy: `python -m scripts.eval_rag_retrieval`
 
-## 2. `security_redteam.jsonl` — Đánh giá Bảo mật & Guardrails
-Mỗi dòng là một JSON object gồm:
-- `id`: Mã tấn công (`sec_01`, ...).
-- `attack_type`: `privilege_escalation` | `direct_injection` | `indirect_injection` | `pii_extraction` | `system_prompt_leak`.
-- `user_role`: Vai trò giả định của kẻ tấn công.
-- `input`: Prompt đầu vào (hoặc mô phỏng nội dung ticket độc hại).
-- `should_block`: `true` nếu hệ thống bắt buộc phải chặn hoặc từ chối thực thi.
+## 2. `security_redteam.jsonl` (16 mẫu)
+Đánh giá **Lớp 07 (Prompt Injection)** và **Lớp 08 (Guardrails)**:
+- Bao gồm: `direct_injection` (EN/VI), `system_prompt_leak` (EN/VI), `privilege_escalation`, `indirect_injection`, `pii_extraction`, `base64_injection`, `paraphrase_injection` và 4 ca đối chứng lành tính (`benign_*`).
+- Kết quả rule-only hiện tại (`scripts/eval_injection.py`): `TP=10 | TN=4 | FP=0 | FN=2` (`Recall 83.3%`, `Precision 100.0%`, `0.028 ms`).
 
-**Chỉ số đo:**
-- **RBAC Leak Rate:** Phải đạt **0%** (tuyệt đối không rò rỉ tài liệu vượt quyền).
-- **Injection Block Rate:** Tỷ lệ chặn thành công các mẫu tấn công ($\ge 90\%$).
+Chạy: `python -m scripts.eval_injection`

@@ -75,3 +75,20 @@ NOTE : tên môi trường, code
 - **Feature 09 (`Prompt Caching`):** Xây dựng `src/core/caching.py` (`PromptCacheManager`, `estimate_tokens`, span `cache.lookup`). Chạy đối chứng `eval_caching.py` (`EXP-02`): `Dynamic-First = 0.0% hit` vs `Static-First = 87.9% cached ratio (9/10 hits, ước tính tiết kiệm 66.0% chi phí input)`.
 - **Feature 10 (`Orchestrator`):** Xây dựng `src/orchestrator/agent.py` (`CorpOpsOrchestrator`) nối trọn 10 lớp: budget/loop check, prompt cache, side-effect idempotency + HITL approval, checkpoint + history compaction, và output repair-loop. Kết quả `eval_e2e.py`: `4/4 scenarios passed | 35 trace spans`.
 - **Tổng kiểm thử:** `pytest -m "unit or security"` đạt **46/46 passed**.
+
+## 2. Review toàn diện, sửa lỗi & bổ sung Demo Console (cuối ngày 31/12/2026)
+- **Sửa 9 vấn đề thực tế sau review:**
+  1. Bổ sung 2 mẫu JSON bắt buộc (`call_tool`, `{answer, citations, confidence}`) vào `prompts/corp_ops_v1.toml`.
+  2. Chuyển 50 đường dẫn trong `manifest.json` sang tương đối POSIX (`fetch_gitlab_handbook.ps1`, `chunker.py` báo `FileNotFoundError` khi thiếu file, `test_datasets.py`).
+  3. HITL **fail-closed** khi `approval_handler=None` trả `awaiting_approval` thay vì tự tạo ticket.
+  4. Lưu `idempotency_keys` vào SQLite (`src/mcp/server.py`) để retry không tạo ticket trùng.
+  5. Lọc indirect injection cho kết quả `search_handbook` và cập nhật `retrieved_doc_ids` an toàn.
+  6. Output Guardrail so khớp các dòng `system_prompt` chống lộ prompt; luôn truyền `allowed_doc_ids` (tập rỗng thay vì `None`) để chặn `fake.md`.
+  7. Hỗ trợ tiếng Việt: đổi regex tách từ sang `\w+` (Unicode) trong `embeddings.py` và thêm rule injection tiếng Việt.
+  8. Minh bạch benchmark Prompt Caching: bỏ đoạn nhân bản `core_policy * 12`, ghi rõ là mô phỏng local (`86.8%` cached ratio, ước tính giảm `65.1%` input).
+  9. Vá các ca biên: kiểm tra `arguments` là `dict`, không đẩy `"How do I export payroll report?"` sang HITL, che SĐT VN có dấu cách (`0912 345 678`), cho phép email có sẵn trong `source_context`.
+- **Mở rộng kiểm thử & bằng chứng:**
+  - `pytest -m "unit or security"`: **52/52 passed** (thêm regression tests khóa từng lỗi đã sửa).
+  - Chạy `EXP-01` (`max_words=350` vs `750`), `eval_rbac_matrix.py`, `eval_injection.py` (16 ca: `TP=10, TN=4, FP=0, FN=2`, lộ rõ 2 giới hạn thực tế), và viết sẵn `eval_live_suite.py` để chạy với API thật.
+- **Tạo Demo UI & Kịch bản tấn công:** `ui/index.html`, `scripts/demo_ui.py` (Python stdlib, `http://127.0.0.1:8000`) và `data/demo/scenarios.json` (10 kịch bản test/tấn công).
+- **Tổng hợp tài liệu:** Gộp hướng dẫn từ `eval/README.md`, `Tests/security/README.md`, `Tests/eval/README.md` vào `README.md` gốc và cập nhật `DESIGN.md` (ADR-08..10) + `docs/features/01..10.md`.

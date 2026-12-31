@@ -86,3 +86,41 @@ Tài liệu này ghi lại các quyết định kỹ thuật cốt lõi của `c
   3. **An toàn dữ liệu trong Log (`TRACE_LOG_CONTENT` + `preview_text`):**
      - *Ưu điểm:* Tuyệt đối không ghi API key/credentials; cho phép bật/tắt hoặc cắt gọn nội dung prompt/response (`max_chars=500`) để tránh phình file log và giảm rủi ro lộ PII trước khi Lớp 08 hoàn thiện.
      - *Nhược điểm:* Khi tắt `TRACE_LOG_CONTENT=false` ở production, việc tái hiện lại nguyên văn câu hỏi lỗi sẽ phải dựa vào metadata hoặc audit DB riêng.
+
+
+---
+
+## ADR-08: Guardrails Hai Tầng Fail-Closed & Grounding Check (Lớp 08)
+
+- **Context:** Chỉ dùng regex chặn injection (Lớp 07) sẽ bỏ lọt payload mã hóa Base64, PII trong câu hỏi (kể cả SĐT có dấu cách) và rủi ro LLM ở đầu ra bịa nguồn trích dẫn (`fake.md`) hoặc lộ nguyên văn System Prompt.
+- **Decision:**
+  - **Input:** Kết hợp `InjectionDetector` + giải mã Base64 + `redact_pii()` (cho phép khoảng trắng/gạch ngang ở SĐT VN) + `SafetyClassifier` (**fail-closed** khi lỗi) + phân biệt câu hỏi hướng dẫn (`How do I...`) để không đẩy nhầm sang HITL.
+  - **Output:** Validate JSON `AgentOutput` qua Pydantic, so khớp từng dòng `system_prompt` (>= 25 ký tự) để chặn rò rỉ, chỉ chặn PII không có trong `source_context` (trừ `API_KEY`), luôn đối chiếu `citations` với tập `allowed_doc_ids` (tập rỗng thay vì `None`), và trả `action="repair"` cho Repair-loop.
+- **Trade-offs:**
+  - *Ưu điểm:* Giảm mạnh false positive (cho phép email hợp lệ từ tài liệu) và chặn triệt để rò rỉ prompt/nguồn giả.
+  - *Nhược điểm:* `HeuristicSafetyClassifier` chưa bắt được paraphrase tinh vi (`sec_14`); cần thay bằng model chuyên dụng (Llama Guard / DeBERTa) khi lên production.
+
+---
+
+## ADR-09: Stateful Orchestrator — HITL Fail-Closed & Persistent Idempotency (Lớp 10)
+
+- **Context:** Tool ghi dữ liệu (`create_ticket`, `update_ticket_status`) có side-effect. Nếu mất bộ nhớ chống trùng sau mỗi `run()` hoặc tự chạy khi chưa cấu hình người duyệt (`approval_handler=None`), Agent có thể tạo ticket trùng hoặc tự ý sửa dữ liệu.
+- **Decision:**
+  - **HITL Fail-closed:** Không có `approval_handler` (hoặc trả `False`) thì bắt buộc dừng ở trạng thái `awaiting_approval`.
+  - **Persistent Idempotency:** Lưu bảng `idempotency_keys(actor_id, idem_key, result_json)` ngay trong SQLite (`ops.db`).
+  - **Kiểm soát tham số & dữ liệu tool:** Xác thực `arguments` phải là `dict`; lọc indirect injection cho kết quả `search_handbook` và cập nhật danh sách `retrieved_doc_ids` an toàn.
+- **Trade-offs:**
+  - *Ưu điểm:* An toàn khi retry mạng, không tạo ticket trùng và không tự ý thực thi thao tác nhạy cảm.
+  - *Nhược điểm:* Chưa có hàng đợi phê duyệt bất đồng bộ (webhook/Slack) cho HITL ngoài callback đồng bộ.
+
+---
+
+## ADR-10: Khả năng chạy đa nền tảng & Demo Console không phụ thuộc ngoài
+
+- **Context:** Đường dẫn cứng kiểu Windows (`D:\Crop_ops_agent\...`) trong `manifest.json` khiến RAG nạp 0 chunk trên Linux mà không báo lỗi. Đồng thời cần giao diện để demo và red-team nhanh không tốn API key.
+- **Decision:**
+  - Lưu toàn bộ đường dẫn trong `manifest.json` dạng **tương đối POSIX** (`data/raw/gitlab_handbook/...`) và `raise FileNotFoundError` ngay khi thiếu file.
+  - Xây dựng `scripts/demo_ui.py` + `ui/index.html` bằng Python stdlib (`ThreadingHTTPServer`) hỗ trợ song song `Offline Simulator` và `Live LLM (.env)`.
+- **Trade-offs:**
+  - *Ưu điểm:* Clone về Windows/Linux chạy ngay, 0 dependency frontend/web server nặng.
+  - *Nhược điểm:* Chưa có xác thực đăng nhập JWT thật hay FastAPI OpenAPI docs; phù hợp làm demo portfolio & prototype nội bộ.
