@@ -19,3 +19,9 @@ Khi AI Agent trả lời sai hoặc chậm, không thể biết lỗi nằm ở 
 ## 5. Reflection (Learning & Limitations)
 - **Đạt được:** Nắm vững cách dựng distributed tracing gọn nhẹ trong Python async và gắn observability vào LLM client.
 - **Hạn chế:** Chưa có giao diện web UI xem trace trực quan như Langfuse (hiện xem qua file `.jsonl` hoặc truy vấn SQLite).
+
+## 6. Bug Fixes & Upgrade Roadmap
+- **Đã hoàn thiện:** Toàn bộ các lớp `01`, `04`, `05`, `06`, `07`, `08`, `09`, `10` đều phát span thống nhất qua `contextvars.ContextVar` và hiển thị trực tiếp trên **Demo UI** (`scripts/demo_ui.py`).
+- **Hướng nâng cấp:**
+  - Viết `LangfuseExporter` hoặc `OpenTelemetryExporter` cắm vào `TraceExporter` (không cần sửa code nghiệp vụ).
+  - Bổ sung dashboard thống kê p50/p95 latency và tổng chi phí token từ `traces.db`.

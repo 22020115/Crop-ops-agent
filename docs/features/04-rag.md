@@ -23,3 +23,12 @@ LLM không có tri thức nội bộ công ty và dễ bịa thông tin. Đồng
 ## 5. Reflection (Learning & Limitations)
 - **Đạt được:** Chứng minh bằng số liệu rằng Hybrid Search cải thiện thứ hạng (`MRR@5`: `0.692 → 0.854`) với độ trễ tăng không đáng kể (`+3.5 ms`).
 - **Hạn chế:** Đánh giá hiện tại mới đo tầng Retrieval bằng `HashTfidfEmbedder` offline trên 10 câu mẫu; chưa đo `Faithfulness` end-to-end với LLM thật và Vector DB ngoài (Qdrant).
+
+## 6. Bug Fixes & Upgrade Roadmap
+- **Lỗi đã sửa:**
+  - Đổi 50 đường dẫn trong `manifest.json` và `fetch_gitlab_handbook.ps1` sang tương đối POSIX (`data/raw/gitlab_handbook/...`); `load_handbook_chunks()` báo `FileNotFoundError` ngay khi thiếu file thay vì trả 0 chunk âm thầm.
+  - Đổi regex tách từ trong `embeddings.py` sang `r"\w+"` (Unicode) để giữ nguyên dấu tiếng Việt.
+  - Đã hoàn tất **EXP-01** (`max_words=350` vs `750`: cùng `Recall@5=100%`, `MRR@5=0.854` → chọn `350` để tiết kiệm token).
+- **Hướng nâng cấp:**
+  - Chuyển index in-memory sang **Qdrant / pgvector** và dùng `OpenAICompatibleEmbedder` thật.
+  - Bổ sung Reranker (Cross-Encoder) và đo `Faithfulness` end-to-end với LLM thật.

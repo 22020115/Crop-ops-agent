@@ -18,3 +18,9 @@ Hardcode System Prompt trong Python khiến việc chỉnh sửa câu chữ khó
 ## 5. Reflection (Learning & Limitations)
 - **Đạt được:** Biết cách quản lý prompt theo version và thiết kế cấu trúc message sẵn sàng cho Prompt Caching.
 - **Hạn chế:** Mới có 1 phiên bản `1.0.0`; chưa chạy A/B test so sánh chất lượng giữa `v1.0.0` và `v1.1.0` với LLM thật.
+
+## 6. Bug Fixes & Upgrade Roadmap
+- **Lỗi đã sửa:** Bổ sung đủ 2 mẫu JSON bắt buộc (`call_tool` và `{answer, citations, confidence}`) vào `prompts/corp_ops_v1.toml` để model thật biết đúng định dạng Orchestrator yêu cầu.
+- **Hướng nâng cấp:**
+  - Tạo phiên bản `v1.1.0` và chạy A/B test so sánh trước/sau khi thêm System Prompt bằng `scripts/eval_live_suite.py`.
+  - Bổ sung Structured Outputs (`response_format` JSON schema) cho các provider hỗ trợ.

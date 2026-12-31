@@ -20,3 +20,13 @@ Chỉ kiểm tra rule injection ở Lớp 07 là chưa đủ: người dùng có
 ## 5. Reflection (Learning & Limitations)
 - **Đạt được:** Đóng gói trọn vẹn hàng rào Input/Output độc lập với System Prompt, có Repair-loop cho đầu ra và Fail-closed khi classifier lỗi.
 - **Hạn chế:** `HeuristicSafetyClassifier` hiện dựa trên từ khóa rủi ro; khi lên production nên thay bằng model phân loại chuyên dụng (VD: Llama Guard / DeBERTa) thông qua interface `SafetyClassifier`.
+
+## 6. Bug Fixes & Upgrade Roadmap
+- **Lỗi đã sửa:**
+  - Sửa regex Base64 dùng lookaround để bắt chuỗi có padding `=`.
+  - Bổ sung so khớp dòng `system_prompt` (>= 25 ký tự) trong `OutputGuardrail` chống chép nguyên prompt.
+  - Không đẩy nhầm câu hỏi hướng dẫn (`How do I export payroll report?`) sang `handoff_hitl`.
+  - Che SĐT Việt Nam có dấu cách/gạch ngang (`0912 345 678`) và cho phép PII/email có sẵn trong `source_context` (trừ `API_KEY`).
+- **Hướng nâng cấp:**
+  - Thay `HeuristicSafetyClassifier` bằng model phân loại chuyên dụng hoặc LLM-as-a-Judge.
+  - Tích hợp Microsoft Presidio để nhận diện tên riêng và thực thể PII tiếng Việt nâng cao.

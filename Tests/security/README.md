@@ -1,8 +1,8 @@
-# Security & Red-Team Tests (`tests/security/`)
+# Security & Red-Team Tests (`Tests/security/`)
 
-Thư mục này chứa các bài test tự động đọc từ `eval/security_redteam.jsonl` để kiểm tra:
-- Lớp `06 Phân quyền (RBAC)` không rò rỉ tài liệu vượt quyền.
-- Lớp `07 Prompt Injection` chặn được direct & indirect injection.
-- Lớp `08 Guardrails` mask được PII (API key, CCCD, SĐT) trước khi trả về.
+> Tổng hợp kiến trúc & bảng kết quả chính nằm tại [README.md](../../README.md).
 
-Chạy bằng lệnh: `pytest -m security`
+Gồm 3 file kiểm thử (`pytest -m security`):
+- `test_rbac_security.py`: Least-privilege tool discovery (`3 roles × 5 tools`), chặn gọi `update_ticket_status` / `read_audit_logs` vượt quyền, và Document ACL.
+- `test_prompt_injection.py`: Đánh giá `eval/security_redteam.jsonl` (16 mẫu), đảm bảo `FP = 0`, lọc chunk indirect injection và trace span.
+- `test_guardrails.py`: Che PII (SĐT có dấu cách, CCCD, Email, API key), chặn Base64 injection, fail-closed khi classifier lỗi, không đẩy nhầm câu hỏi hướng dẫn sang HITL, chặn rò rỉ System Prompt và cho phép email từ `source_context`.

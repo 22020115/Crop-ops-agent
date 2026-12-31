@@ -21,3 +21,9 @@ Mỗi lượt gọi Agent đều phải gửi kèm System Prompt, JSON Schema c�
 ## 5. Reflection (Learning & Limitations)
 - **Đạt được:** Chứng minh bằng số liệu lý do tại sao thứ tự ghép prompt quyết định tỷ lệ cache hit (`0%` vs `87.9%`).
 - **Hạn chế:** `PromptCacheManager` hiện mô phỏng chính xác cơ chế exact-prefix match ở local; khi gọi API thật (Gemini Context Caching / OpenAI), cần đối chiếu thêm với trường `LLMResponse.usage.cached_tokens` thực tế từ provider.
+
+## 6. Bug Fixes & Upgrade Roadmap
+- **Lỗi đã sửa:** Bỏ đoạn nhân bản `core_policy * 12` trong `scripts/eval_caching.py` và ghi rõ số liệu hiện tại (`86.8%` cached ratio, `9/10` hits, ước tính giảm `65.1%` input) là **mô phỏng exact-prefix local**.
+- **Hướng nâng cấp:**
+  - Chạy đo trực tiếp `LLMResponse.usage.cached_tokens` trên Gemini Context Caching / OpenAI để đối chiếu với số mô phỏng.
+  - Theo dõi thêm tỷ lệ tiết kiệm TTFT (ms) thực tế trước và sau khi bật caching.

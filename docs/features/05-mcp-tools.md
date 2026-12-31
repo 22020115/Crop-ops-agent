@@ -17,3 +17,11 @@ AI Agent cần tương tác với hệ thống nội bộ (tạo ticket IT, tra 
 ## 5. Reflection (Learning & Limitations)
 - **Đạt được:** Tách biệt hoàn toàn logic công cụ khỏi LLM client, đảm bảo mọi tham số từ LLM đều qua Pydantic validation trước khi vào SQLite.
 - **Hạn chế:** Ở Feature 05, `update_ticket_status` chưa có lớp chặn phân quyền tập trung theo role (sẽ được khóa chặt ở **Feature 06 — RBAC**).
+
+## 6. Bug Fixes & Upgrade Roadmap
+- **Lỗi đã sửa:**
+  - Bổ sung bảng `idempotency_keys(actor_id, idem_key, result_json)` trong SQLite (`src/mcp/server.py`) để chống tạo ticket trùng khi retry qua nhiều lần `run()`.
+  - Hoàn thiện `read_audit_logs` và `list_tools(actor_role=...)` phối hợp RBAC.
+- **Hướng nâng cấp:**
+  - Đóng gói thành tiến trình MCP Server chuẩn `stdio`/`SSE` độc lập bằng SDK chính thức.
+  - Đo `Tool Call Accuracy` thực tế với LLM thật qua `scripts/eval_live_suite.py`.

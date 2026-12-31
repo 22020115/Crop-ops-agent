@@ -29,3 +29,13 @@
 ## 5. Reflection (Learning & Limitations)
 - **Đạt được:** Kết nối hoàn chỉnh cả 10 lớp từ `01` đến `10` thành một hệ thống có trace, phân quyền, bảo mật, tối ưu caching và cơ chế tự phục hồi.
 - **Hạn chế:** Chưa bọc thành FastAPI HTTP endpoint (`uvicorn`) và chưa chạy bộ `eval_e2e.py` với LLM thật ngoài mạng (hiện dùng `_ScenarioLLM` để kiểm chứng deterministic workflow).
+
+## 6. Bug Fixes & Upgrade Roadmap
+- **Lỗi đã sửa:**
+  - HITL **fail-closed**: khi `approval_handler=None` trả `awaiting_approval` thay vì tự tạo/sửa ticket.
+  - Chuyển idempotency sang SQLite để bền vững qua nhiều lần `run()`.
+  - Kiểm tra `isinstance(arguments, dict)` trước khi gọi tool (tránh `ValueError` với `"arguments": "all"`).
+  - Luôn truyền `allowed_doc_ids=state.retrieved_doc_ids` (tập rỗng thay vì `None`) để chặn `fake.md`, và bổ sung `doc_id` an toàn từ `search_handbook`.
+- **Hướng nâng cấp:**
+  - Bọc `CorpOpsOrchestrator` thành API FastAPI (`uvicorn`) có xác thực JWT và hàng đợi HITL bất đồng bộ (Slack/Email webhook).
+  - Thay `history` cắt chuỗi đơn giản bằng summarization compaction để giữ ngữ cảnh hội thoại dài.
