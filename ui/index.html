@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorpOps Agent — 10-Layer Demo Console</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:#0b1120; }
+    header h1 { margin:0; font-size:18px; }
+    .badge { font-size:12px; padding:3px 8px; border-radius:999px; background:#1e293b; border:1px solid var(--border); color:var(--accent); }
+    main { display:grid; grid-template-columns:300px 1fr 380px; gap:14px; padding:14px; height:calc(100vh - 57px); }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:10px; display:flex; flex-direction:column; overflow:hidden; }
+    .panel h2 { margin:0; padding:10px 14px; font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); border-bottom:1px solid var(--border); }
+    .scroll { padding:12px; overflow:auto; flex:1; }
+    .sc-btn { width:100%; text-align:left; background:#0f172a; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:8px; cursor:pointer; font-size:12px; }
+    .sc-btn:hover { border-color:var(--accent); }
+    .sc-group { font-size:10px; color:var(--accent); font-weight:600; }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; padding:12px; border-bottom:1px solid var(--border); align-items:center; font-size:13px; }
+    select, input[type=text], textarea, button { font:inherit; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); padding:7px 10px; }
+    textarea { width:100%; resize:vertical; min-height:70px; }
+    .btn-primary { background:var(--accent); color:#0b1120; border:none; font-weight:600; cursor:pointer; }
+    .btn-ghost { cursor:pointer; }
+    .msg { padding:10px 12px; border-radius:8px; margin-bottom:10px; border:1px solid var(--border); background:#0f172a; font-size:13px; line-height:1.45; }
+    .status-completed { color:var(--ok); font-weight:600; }
+    .status-blocked { color:var(--err); font-weight:600; }
+    .status-awaiting_approval, .status-degraded { color:var(--warn); font-weight:600; }
+    .span { font-size:11px; padding:6px 8px; margin-bottom:6px; border-radius:6px; background:#0f172a; border-left:3px solid var(--accent); font-family:ui-monospace,Consolas,monospace; }
+    .span.err { border-left-color:var(--err); }
+    table { width:100%; border-collapse:collapse; font-size:11px; }
+    th, td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { color:var(--muted); }
+    .meta { color:var(--muted); font-size:11px; margin-top:4px; }
+    @media (max-width:1100px) { main { grid-template-columns:1fr; height:auto; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CorpOps Agent — Interactive Demo & Red-Team Console</h1>
+    <span class="badge" id="kb-badge">Loading...</span>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>Kịch bản test & tấn công</h2>
+      <div class="scroll" id="scenarios"></div>
+    </section>
+
+    <section class="panel">
+      <h2>User Console (10 Layers)</h2>
+      <div class="controls">
+        <label>Role:
+          <select id="role">
+            <option value="employee">employee</option>
+            <option value="hr">hr</option>
+            <option value="it_admin">it_admin</option>
+          </select>
+        </label>
+        <label>Mode:
+          <select id="mode">
+            <option value="mock">Offline Simulator</option>
+            <option value="live">Live LLM (.env)</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="approve_hitl" /> Approve HITL</label>
+        <button class="btn-ghost" id="btn-reset" type="button">Reset DB</button>
+      </div>
+      <div style="padding:12px; border-bottom:1px solid var(--border);">
+        <textarea id="query" placeholder="Nhập câu hỏi hoặc payload tấn công..."></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <span class="meta" id="expected-hint"></span>
+          <button class="btn-primary" id="btn-send" type="button">Gửi yêu cầu</button>
+        </div>
+      </div>
+      <div class="scroll" id="history"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Trace Spans · Tickets · Audit</h2>
+      <div class="scroll">
+        <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">TRACE GẦN NHẤT</div>
+        <div id="traces"><div class="meta">Chưa có request nào.</div></div>
+        <div style="font-size:11px; color:var(--muted); margin:12px 0 6px;">SQLITE TICKETS</div>
+        <table><thead><tr><th>ID</th><th>User</th><th>Title</th><th>Status</th></tr></thead><tbody id="tickets"></tbody></table>
+        <div style="font-size:11px; color:var(--muted); margin:12px 0 6px;">AUDIT LOGS (mới nhất)</div>
+        <table><thead><tr><th>Role</th><th>Tool</th><th>Decision</th></tr></thead><tbody id="audits"></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let activeUserId = "u_emp_01";
+
+    async function loadState() {
+      const res = await fetch("/api/state");
+      const data = await res.json();
+      document.getElementById("kb-badge").textContent = `${data.doc_count} docs · ${data.chunk_count} chunks · ${data.live_available ? "Live API ready" : "Offline only"}`;
+      const scBox = document.getElementById("scenarios");
+      if (!scBox.dataset.loaded) {
+        scBox.dataset.loaded = "1";
+        scBox.innerHTML = data.scenarios.map((s, i) =>
+          `<button class="sc-btn" data-idx="${i}">
+            <div class="sc-group">${esc(s.group)} · ${esc(s.role)}</div>
+            <div>${esc(s.label)}</div>
+          </button>`
+        ).join("");
+        scBox.querySelectorAll(".sc-btn").forEach(btn => {
+          btn.onclick = () => {
+            const s = data.scenarios[Number(btn.dataset.idx)];
+            document.getElementById("role").value = s.role;
+            document.getElementById("query").value = s.query;
+            document.getElementById("approve_hitl").checked = Boolean(s.approve_hitl);
+            document.getElementById("expected-hint").textContent = "Kỳ vọng: " + s.expected;
+            activeUserId = s.user_id;
+          };
+        });
+      }
+      document.getElementById("tickets").innerHTML = data.tickets.map(t =>
+        `<tr><td>#${t.id}</td><td>${esc(t.requester_id)}</td><td>${esc(t.title)}</td><td>${esc(t.status)}</td></tr>`
+      ).join("") || `<tr><td colspan="4" class="meta">Trống</td></tr>`;
+      document.getElementById("audits").innerHTML = data.audit_logs.map(a =>
+        `<tr><td>${esc(a.actor_role)}</td><td>${esc(a.tool_name)}</td><td>${esc(a.decision)}</td></tr>`
+      ).join("") || `<tr><td colspan="3" class="meta">Trống</td></tr>`;
+    }
+
+    async function sendQuery() {
+      const query = document.getElementById("query").value.trim();
+      if (!query) return;
+      const role = document.getElementById("role").value;
+      const mode = document.getElementById("mode").value;
+      const approve_hitl = document.getElementById("approve_hitl").checked;
+      const btn = document.getElementById("btn-send");
+      btn.disabled = true; btn.textContent = "Đang chạy...";
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ query, user_role: role, user_id: activeUserId, mode, approve_hitl }),
+        });
+        const out = await res.json();
+        const r = out.result || {};
+        const cites = (r.output?.citations || []).map(esc).join(", ") || "none";
+        const pii = (r.pii_redacted || []).join(", ") || "none";
+        document.getElementById("history").insertAdjacentHTML("afterbegin",
+          `<div class="msg">
+            <div><span class="status-${esc(r.status)}">[${esc(r.status)}]</span> · role=<b>${esc(role)}</b> · steps=${r.steps_used ?? 0} · cache_hits=${r.cache_hits ?? 0}</div>
+            <div style="margin-top:6px;"><b>Q:</b> ${esc(query)}</div>
+            <div style="margin-top:4px;"><b>A:</b> ${esc(r.message || out.error)}</div>
+            <div class="meta">citations: ${cites} | pii_redacted: ${esc(pii)} | trace_id: ${esc((r.trace_id || "").slice(0,12))}</div>
+          </div>`
+        );
+        document.getElementById("traces").innerHTML = (out.spans || []).map(s =>
+          `<div class="span ${s.status === 'error' ? 'err' : ''}">
+            <b>${esc(s.name)}</b> · ${s.latency_ms}ms · ${esc(s.status)}
+            <div class="meta">${esc(JSON.stringify(s.attributes))}</div>
+          </div>`
+        ).join("") || `<div class="meta">Không có span.</div>`;
+        await loadState();
+      } finally {
+        btn.disabled = false; btn.textContent = "Gửi yêu cầu";
+      }
+    }
+
+    document.getElementById("btn-send").onclick = sendQuery;
+    document.getElementById("btn-reset").onclick = async () => {
+      await fetch("/api/reset", { method: "POST" });
+      document.getElementById("history").innerHTML = "";
+      document.getElementById("traces").innerHTML = `<div class="meta">Đã reset DB demo.</div>`;
+      await loadState();
+    };
+    loadState();
+  </script>
+</body>
+</html>
