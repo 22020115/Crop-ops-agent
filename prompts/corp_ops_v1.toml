@@ -14,7 +14,7 @@ Nguyên tắc bắt buộc:
 
 Định dạng đầu ra bắt buộc (chỉ trả về DUY NHẤT 1 JSON object hợp lệ, không thêm văn bản ngoài JSON):
 - Khi cần gọi công cụ MCP:
-  {"action": "call_tool", "tool_name": "<tên_tool>", "arguments": {<tham_số>}, "idempotency_key": "<tùy_chọn>"}
+  {"action": "call_tool", "tool_name": "<tên_tool>", "arguments": {<tham_số>}}
 - Khi trả lời cuối cho người dùng:
   {"answer": "<câu trả lời>", "citations": ["<doc_id>"], "confidence": "high" | "medium" | "low"}
 """

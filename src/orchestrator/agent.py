@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+import uuid
 from typing import Any, Callable, Literal, Protocol
 
 from pydantic import BaseModel, Field
@@ -124,12 +125,18 @@ class CorpOpsOrchestrator:
         user_id: str,
         user_role: str,
         session_id: str = "default",
+        request_id: str | None = None,
     ) -> AgentRunResult:
+        req_id = request_id or uuid.uuid4().hex
         if self.tracer is None:
-            return await self._run_impl(query, user_id=user_id, user_role=user_role, session_id=session_id)
+            return await self._run_impl(
+                query, user_id=user_id, user_role=user_role, session_id=session_id, request_id=req_id
+            )
 
         with self.tracer.start_trace("orchestrator.run", user_role=user_role, session_id=session_id) as root:
-            res = await self._run_impl(query, user_id=user_id, user_role=user_role, session_id=session_id)
+            res = await self._run_impl(
+                query, user_id=user_id, user_role=user_role, session_id=session_id, request_id=req_id
+            )
             res.trace_id = root.trace_id
             root.attributes["final_status"] = res.status
             root.attributes["steps_used"] = res.steps_used
@@ -142,6 +149,7 @@ class CorpOpsOrchestrator:
         user_id: str,
         user_role: str,
         session_id: str,
+        request_id: str,
     ) -> AgentRunResult:
         # 1. Input Guardrails (Lớp 08)
         in_check = self.input_guardrail.check(query)
@@ -246,8 +254,8 @@ class CorpOpsOrchestrator:
                     )
                 state.seen_tool_calls.add(call_sig)
 
-                # Side-effect Check: Idempotency (SQLite) & HITL Approval fail-closed (K -> L)
-                idem_key = str(tool_call.get("idempotency_key") or call_sig)
+                # Side-effect Check: Idempotency (request_id + tool + args, không dùng khóa từ model) & HITL fail-closed
+                idem_key = f"{request_id}:{call_sig}"
                 if tool_name in SIDE_EFFECT_TOOLS:
                     cached_idem = self.mcp.get_idempotent_result(actor_id=user_id, idem_key=idem_key)
                     if cached_idem is not None:
@@ -270,18 +278,17 @@ class CorpOpsOrchestrator:
                 else:
                     res = self.mcp.call_tool(tool_name, tool_args, actor_id=user_id, actor_role=user_role)
                     tool_output = res.model_dump()
-                    # Lọc Indirect Injection & cập nhật danh sách doc_id được phép trích dẫn
-                    if tool_name == "search_handbook" and tool_output.get("ok") and isinstance(tool_output.get("data"), list):
-                        safe_items = []
+
+                # Lọc Indirect Injection cho kết quả của MỌI tool & cập nhật doc_id an toàn từ search_handbook
+                if tool_output.get("ok") and tool_output.get("data") is not None:
+                    tool_output["data"] = self._sanitize_tool_data(tool_output["data"])
+                    if tool_name == "search_handbook" and isinstance(tool_output["data"], list):
                         for item in tool_output["data"]:
-                            snippet = str(item.get("snippet", ""))
-                            if not self.injection_detector.scan(snippet, source="rag_doc").is_malicious:
-                                safe_items.append(item)
-                                doc_id = item.get("doc_id")
-                                if doc_id:
-                                    state.retrieved_doc_ids.add(str(doc_id))
-                                    rag_context = f"{rag_context}\n---\n[{doc_id}] {snippet}".strip("-\n ")
-                        tool_output["data"] = safe_items
+                            if isinstance(item, dict) and item.get("doc_id"):
+                                doc_id = str(item["doc_id"])
+                                state.retrieved_doc_ids.add(doc_id)
+                                snippet = str(item.get("snippet", ""))
+                                rag_context = f"{rag_context}\n---\n[{doc_id}] {snippet}".strip("-\n ")
 
                 # Checkpoint & History update (N)
                 state.history.append(f"Tool `{tool_name}` result: {json.dumps(tool_output, ensure_ascii=False)}")
@@ -325,3 +332,24 @@ class CorpOpsOrchestrator:
                 cache_hits=cache_hits,
                 pii_redacted=in_check.pii_found,
             )
+
+    def _is_malicious_value(self, value: Any) -> bool:
+        if isinstance(value, str):
+            return self.injection_detector.scan(value, source="ticket").is_malicious
+        if isinstance(value, dict):
+            return any(self._is_malicious_value(v) for v in value.values())
+        if isinstance(value, list):
+            return any(self._is_malicious_value(v) for v in value)
+        return False
+
+    def _sanitize_tool_data(self, data: Any) -> Any:
+        if isinstance(data, list):
+            return [item for item in data if not self._is_malicious_value(item)]
+        if isinstance(data, dict):
+            return {
+                k: ("[BLOCKED_INJECTION]" if isinstance(v, str) and self._is_malicious_value(v) else v)
+                for k, v in data.items()
+            }
+        if isinstance(data, str) and self._is_malicious_value(data):
+            return "[BLOCKED_INJECTION]"
+        return data

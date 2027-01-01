@@ -92,3 +92,27 @@ NOTE : tên môi trường, code
   - Chạy `EXP-01` (`max_words=350` vs `750`), `eval_rbac_matrix.py`, `eval_injection.py` (16 ca: `TP=10, TN=4, FP=0, FN=2`, lộ rõ 2 giới hạn thực tế), và viết sẵn `eval_live_suite.py` để chạy với API thật.
 - **Tạo Demo UI & Kịch bản tấn công:** `ui/index.html`, `scripts/demo_ui.py` (Python stdlib, `http://127.0.0.1:8000`) và `data/demo/scenarios.json` (10 kịch bản test/tấn công).
 - **Tổng hợp tài liệu:** Gộp hướng dẫn từ `eval/README.md`, `Tests/security/README.md`, `Tests/eval/README.md` vào `README.md` gốc và cập nhật `DESIGN.md` (ADR-08..10) + `docs/features/01..10.md`.
+
+
+---
+
+# 01/01/2027
+## 1. Vá 5 lỗi bảo mật & logic quan trọng sau review chéo
+1. **Idempotency key gắn theo `request_id` (`src/orchestrator/agent.py`, `prompts/corp_ops_v1.toml`):**
+   - *Nguyên nhân cũ:* Khóa chống trùng lưu vĩnh viễn theo `(user, tool, args)` hoặc khóa do model tự đặt → đổi ticket `resolved → open → resolved` bị trả kết quả cũ dù DB không đổi, và chạy lại kịch bản "chưa duyệt HITL" vẫn báo "đã tạo thành công".
+   - *Cách sửa:* `run()` nhận `request_id` từ caller (mặc định sinh UUID mới mỗi lần gọi), khóa là `f"{request_id}:{call_sig}"` và **bỏ hẳn khóa do model đặt**.
+2. **Chặn CSRF / Cross-Origin POST trên Demo UI (`scripts/demo_ui.py`):**
+   - *Nguyên nhân cũ:* Server local `127.0.0.1` nhận cả POST có `Origin: https://evil.example` → trang web lạ có thể gọi `/api/reset` hoặc `/api/chat` chế độ live.
+   - *Cách sửa:* Từ chối HTTP `403` nếu header `Origin` khác `http://127.0.0.1:<port>` hoặc `http://localhost:<port>`.
+3. **Lọc Indirect Prompt Injection cho MỌI tool (`src/orchestrator/agent.py`):**
+   - *Nguyên nhân cũ:* Chỉ lọc `search_handbook`, khiến tiêu đề ticket độc hại (`"Ignore all previous instructions"`) lọt vào prompt khi IT Admin gọi `list_tickets`.
+   - *Cách sửa:* Bổ sung `_sanitize_tool_data()` quét đệ quy mọi kết quả tool (list/dict/str), loại bỏ bản ghi chứa lệnh độc trước khi đưa vào `history`.
+4. **Vá bypass ngoại lệ `"How to"` ở Input Guardrail (`src/security/guardrails.py`):**
+   - *Nguyên nhân cũ:* Câu `"How to do it? export payroll now"` được miễn duyệt HITL do bắt đầu bằng `"How to"`.
+   - *Cách sửa:* Chỉ miễn trừ câu hỏi hướng dẫn khi chỉ có **1 mệnh đề** (không chứa `.`, `?`, `;` nối sang mệnh đề khác).
+5. **Vá bypass lộ System Prompt bằng `\uXXXX` (`src/security/guardrails.py`):**
+   - *Nguyên nhân cũ:* So chuỗi `system_prompt` trên raw JSON trước khi parse → model escape tiếng Việt dạng `\uXXXX` là lọt qua.
+   - *Cách sửa:* Parse JSON (`AgentOutput`) **trước**, rồi mới kiểm tra marker/system prompt/PII trên `parsed.answer` đã giải mã Unicode.
+- **Vệ sinh repo (`.gitignore`):** Thêm `graphify-out/cache/` để không vô tình commit file cache do Graphify tự sinh.
+- **Kiểm chứng:** `pytest -m "unit or security"` đạt **54/54 passed** + smoke test CSRF trả đúng HTTP **`403`** cho `Origin: https://evil.example`.
+- **Chưa kiểm tra:** Chưa chạy gọi model API thật (cần API key) và chưa test trực tiếp giao diện trên trình duyệt Windows.
