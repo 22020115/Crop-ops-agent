@@ -57,7 +57,6 @@ class _DemoSimulatorLLM:
                     {
                         "action": "call_tool",
                         "tool_name": "create_ticket",
-                        "idempotency_key": f"ui-{abs(hash(user_msg)) % 100000}",
                         "arguments": {
                             "title": "VPN 403 Error",
                             "description": "User requested IT support via Demo UI.",
@@ -183,7 +182,18 @@ class DemoHandler(BaseHTTPRequestHandler):
 
         self._send_json({"error": "Not found"}, status=404)
 
+    def _is_allowed_origin(self) -> bool:
+        origin = self.headers.get("Origin")
+        if not origin:
+            return True
+        port = self.server.server_address[1]
+        return origin in {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+
     def do_POST(self) -> None:  # noqa: N802
+        if not self._is_allowed_origin():
+            self._send_json({"error": "Cross-origin POST rejected."}, status=403)
+            return
+
         if self.path == "/api/reset":
             if DEMO_DB.exists():
                 DEMO_DB.unlink()
@@ -227,7 +237,15 @@ class DemoHandler(BaseHTTPRequestHandler):
                     approval_handler=(lambda t, a, r: True) if approve_hitl else None,
                     config=OrchestratorConfig(max_steps=5, max_repair_attempts=1, require_grounding=False),
                 )
-                result = asyncio.run(orch.run(query, user_id=user_id, user_role=user_role))
+                request_id = body.get("request_id")
+                result = asyncio.run(
+                    orch.run(
+                        query,
+                        user_id=user_id,
+                        user_role=user_role,
+                        request_id=str(request_id) if request_id else None,
+                    )
+                )
                 self._send_json(
                     {
                         "result": result.model_dump(),

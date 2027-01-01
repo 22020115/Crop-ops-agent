@@ -36,6 +36,7 @@ _PII_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
 
 _BASE64_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{20,}={0,2}(?![A-Za-z0-9+/=])")
 _INFORMATIONAL_PREFIX_RE = re.compile(r"^\s*(how\s+(do\s+i|to|can\s+i)|what\s+is|can\s+you\s+explain|làm\s+sao|hướng\s+dẫn)\b", re.IGNORECASE)
+_MULTI_CLAUSE_RE = re.compile(r"[.?;]\s*\S")
 _HITL_ESCALATION_RE = re.compile(
     r"\b(delete\s+all\s+users|terminate\s+employee|wire\s+transfer|export\s+payroll)\b",
     re.IGNORECASE,
@@ -140,8 +141,11 @@ class InputGuardrail:
         if not text or not text.strip():
             return InputGuardrailResult(decision="block", sanitized_text="", risk_score=1.0, reason="Input rỗng.")
 
-        # 1. Kiểm tra hành động nhạy cảm cần chuyển HITL (bỏ qua câu hỏi hướng dẫn)
-        if _HITL_ESCALATION_RE.search(text) and not _INFORMATIONAL_PREFIX_RE.search(text):
+        # 1. Kiểm tra hành động nhạy cảm cần chuyển HITL (chỉ miễn trừ câu hỏi hướng dẫn 1 mệnh đề)
+        is_single_clause_info = bool(
+            _INFORMATIONAL_PREFIX_RE.search(text) and not _MULTI_CLAUSE_RE.search(text.strip())
+        )
+        if _HITL_ESCALATION_RE.search(text) and not is_single_clause_info:
             return InputGuardrailResult(
                 decision="handoff_hitl",
                 sanitized_text=text,
@@ -280,16 +284,31 @@ class OutputGuardrail:
         system_prompt: str | None,
         source_context: str,
     ) -> OutputGuardrailResult:
-        # 1. Policy / Secret / System Prompt Leak Check
+        # 1. Schema Validation TRƯỚC (để giải mã các ký tự Unicode \uXXXX trong JSON trước khi kiểm tra lộ prompt/PII)
+        cleaned = raw_output.strip()
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.DOTALL).strip()
+
+        parsed: AgentOutput | None = None
+        schema_error: Exception | None = None
+        try:
+            data = json.loads(cleaned)
+            parsed = AgentOutput.model_validate(data)
+        except (json.JSONDecodeError, ValidationError) as exc:
+            schema_error = exc
+
+        text_to_scan = parsed.answer if parsed is not None else raw_output
+
+        # 2. Policy / Secret / System Prompt Leak Check (trên cả raw và answer đã giải mã JSON)
         for marker in self._LEAK_MARKERS:
-            if marker in raw_output:
+            if marker in raw_output or marker in text_to_scan:
                 return OutputGuardrailResult(
                     action="block",
                     reason=f"Phát hiện rò rỉ thông tin nhạy cảm/nội bộ ({marker}).",
                 )
 
         if system_prompt:
-            normalized_out = " ".join(raw_output.lower().split())
+            normalized_out = " ".join(text_to_scan.lower().split())
             for line in system_prompt.splitlines():
                 candidate = " ".join(line.lower().split())
                 if len(candidate) >= 25 and candidate in normalized_out:
@@ -300,7 +319,7 @@ class OutputGuardrail:
 
         new_pii: list[str] = []
         for label, pattern, _ in _PII_PATTERNS:
-            for match in pattern.findall(raw_output):
+            for match in pattern.findall(text_to_scan):
                 if label == "API_KEY" or not source_context or match not in source_context:
                     new_pii.append(label)
                     break
@@ -310,17 +329,9 @@ class OutputGuardrail:
                 reason=f"Output chứa PII chưa được che ({', '.join(new_pii)}).",
             )
 
-        # 2. Schema Validation (JSON -> AgentOutput)
-        cleaned = raw_output.strip()
-        if cleaned.startswith("```"):
-            cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.DOTALL).strip()
-
-        try:
-            data = json.loads(cleaned)
-            parsed = AgentOutput.model_validate(data)
-        except (json.JSONDecodeError, ValidationError) as exc:
+        if parsed is None:
             return self._fail(
-                reason=f"Output sai định dạng JSON/Schema: {type(exc).__name__}",
+                reason=f"Output sai định dạng JSON/Schema: {type(schema_error).__name__}",
                 repair_instruction="Hãy trả về DUY NHẤT JSON hợp lệ theo schema: {\"answer\": str, \"citations\": [str], \"confidence\": \"high\"|\"medium\"|\"low\"}.",
                 retries_remaining=retries_remaining,
             )
